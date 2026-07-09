@@ -1,0 +1,1788 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>บอร์ดเกมภาษาถิ่นกินเพลิน - ครูศุภิสรา กาทอง (เวอร์ชัน AI)</title>
+    <!-- ลิงก์ฟอนต์ภาษาไทยสไตล์อบอุ่น ทันสมัย เหมาะกับงานวิชาการและการสอนเชิงบวก -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@400;500;700&family=Sarabun:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <!-- นำเข้า Tailwind CSS สำหรับโครงสร้างโมเดิร์นคลาสสิก -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        /* กำหนดโครงสีแบบภูมิปัญญาไทยดั้งเดิม (กระเบื้องดินเผา ใบตองแห้ง ครีมละมุน) */
+        :root {
+            --clay-red: #b85a38;
+            --clay-dark: #2d241e;
+            --leaf-green: #5f6d54;
+            --cream-bg: #fdfaf4;
+            --cream-border: #ebdcb9;
+            --cream-dark: #f7eed8;
+        }
+
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f5efe4;
+            color: var(--clay-dark);
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Bai Jamjuree', sans-serif;
+        }
+
+        /* ความสวยงามของบอร์ดเกมและองค์ประกอบต่างๆ */
+        .board-tile {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .board-tile:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(184, 90, 56, 0.15);
+        }
+
+        /* การพลิกบัตรคำศัพท์ (Card Flip Animation) */
+        .flip-card {
+            background-color: transparent;
+            perspective: 1000px;
+        }
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 12px;
+        }
+        .flip-card-back {
+            transform: rotateY(180deg);
+        }
+
+        /* การจัดหน้าสำหรับการพิมพ์ออกทางเครื่องพิมพ์ (PDF/Print) ให้ได้สัดส่วนสวยงาม */
+        @media print {
+            body {
+                background-color: white !important;
+                color: black !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-area {
+                display: block !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            .print-card {
+                page-break-inside: avoid;
+                border: 2px solid #2d241e !important;
+                box-shadow: none !important;
+                margin-bottom: 20px !important;
+            }
+            .page-break {
+                page-break-before: always;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col pb-12">
+
+    <!-- ส่วนหัวนวัตกรรม (Header) -->
+    <header class="no-print bg-[#2d241e] text-white py-6 px-4 md:px-8 shadow-xl border-b-4 border-[#b85a38]">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-4">
+                <div class="bg-[#b85a38] p-3 rounded-xl shadow-inner text-2xl">
+                    <i class="fa-solid fa-brain-circuit text-white animate-pulse"></i>
+                </div>
+                <div>
+                    <h1 class="text-2xl md:text-3xl font-bold tracking-wide flex items-center gap-2">
+                        สื่อนวัตกรรมเชิงรุก "ภาษาถิ่นกินเพลิน" 
+                        <span class="bg-amber-500 text-xs text-black px-2 py-0.5 rounded-full font-bold">ระบบ AI เสริมพลัง</span>
+                    </h1>
+                    <p class="text-xs md:text-sm text-[#ebdcb9] font-light mt-1">
+                        หน่วยที่ 8: ภาษาไทยถิ่น | รายวิชาภาษาไทย ป.5 (ท15101) • พัฒนาโดย <strong>ครูศุภิสรา กาทอง</strong> ด้วยพลังปัญญาประดิษฐ์อัจฉริยะ
+                    </p>
+                </div>
+            </div>
+            <div class="flex gap-2 flex-wrap">
+                <span class="bg-[#5f6d54] text-xs px-3 py-1.5 rounded-full font-medium text-white flex items-center gap-1">
+                    <i class="fa-solid fa-shield-halved"></i> เสนอขอวิทยฐานะชำนาญการพิเศษ
+                </span>
+                <span class="bg-blue-600 text-xs px-3 py-1.5 rounded-full font-medium text-white flex items-center gap-1">
+                    <i class="fa-solid fa-robot"></i> ขับเคลื่อนด้วย Gemini 3.1
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- ส่วนเมนูแท็บสลับหน้าจอ (Navigation Tabs) -->
+    <nav class="no-print bg-[#f7eed8] border-b border-[#ebdcb9] sticky top-0 z-40 shadow-md">
+        <div class="max-w-7xl mx-auto flex justify-start overflow-x-auto">
+            <button onclick="switchTab('dashboard')" id="btn-dashboard" class="tab-btn px-6 py-4 font-semibold text-sm md:text-base border-b-4 border-[#b85a38] text-[#b85a38] flex items-center gap-2 whitespace-nowrap">
+                <i class="fa-solid fa-chalkboard-user"></i> บอร์ดเกมห้องเรียน (หน้าจอหลัก)
+            </button>
+            <button onclick="switchTab('flashcards')" id="btn-flashcards" class="tab-btn px-6 py-4 font-semibold text-sm md:text-base border-b-4 border-transparent text-[#2d241e] hover:text-[#b85a38] flex items-center gap-2 whitespace-nowrap">
+                <i class="fa-solid fa-rectangle-list"></i> คลังบัตรคำศัพท์แสนสนุก
+            </button>
+            <button onclick="switchTab('ai-lab')" id="btn-ai-lab" class="tab-btn px-6 py-4 font-semibold text-sm md:text-base border-b-4 border-transparent text-[#2d241e] hover:text-[#b85a38] flex items-center gap-2 whitespace-nowrap">
+                <span class="relative">
+                    <i class="fa-solid fa-flask-vial"></i> AI ห้องปฏิบัติการคำถิ่น
+                    <span class="absolute -top-3 -right-3 flex h-2 w-2">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
+                    </span>
+                </span>
+            </button>
+            <button onclick="switchTab('printables')" id="btn-printables" class="tab-btn px-6 py-4 font-semibold text-sm md:text-base border-b-4 border-transparent text-[#2d241e] hover:text-[#b85a38] flex items-center gap-2 whitespace-nowrap">
+                <i class="fa-solid fa-print"></i> เอกสารพิมพ์ใบงาน & การ์ดเกมกระดาษ
+            </button>
+            <button onclick="switchTab('guide')" id="btn-guide" class="tab-btn px-6 py-4 font-semibold text-sm md:text-base border-b-4 border-transparent text-[#2d241e] hover:text-[#b85a38] flex items-center gap-2 whitespace-nowrap">
+                <i class="fa-solid fa-circle-info"></i> คู่มือจัดกิจกรรมและวิธีประเมินผล
+            </button>
+        </div>
+    </nav>
+
+    <!-- พื้นที่แสดงผลเนื้อหา (Main Workspace) -->
+    <main class="max-w-7xl mx-auto px-4 md:px-8 mt-8 flex-grow w-full">
+
+        <!-- ======================= TAB 1: DASHBOARD (BOARD GAME) ======================= -->
+        <section id="tab-dashboard" class="tab-content block">
+            <div class="no-print bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-lg mb-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-3 shadow-sm">
+                <div class="flex items-start gap-3">
+                    <i class="fa-solid fa-circle-question text-amber-600 text-xl mt-0.5"></i>
+                    <div>
+                        <h4 class="font-bold text-amber-900">วิธีจัดกิจกรรมหน้าชั้นเรียนแบบรวมใจ (No-Phone Rule)</h4>
+                        <p class="text-sm text-amber-800 mt-1">แบ่งนักเรียนในห้องออกเป็น 4 กลุ่มใหญ่ (เหนือ อีสาน ใต้ กลาง) หมุนลูกเต๋าผ่านจอบอร์ดเกมของครูร่วมกัน และใช้ **AI ห้องปฏิบัติการคำถิ่น** เพื่อดึงข้อสอบท้าทายชุดใหม่ ๆ มาเล่นได้ไม่มีขีดจำกัด!</p>
+                    </div>
+                </div>
+                <div class="flex gap-2">
+                    <span id="ai-questions-badge" class="bg-purple-100 text-purple-800 text-xs font-bold px-3 py-1.5 rounded-full flex items-center gap-1">
+                        <i class="fa-solid fa-circle-check text-purple-600"></i> คลังคำศัพท์หลัก: 15 คำ
+                    </span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- คอลัมน์ที่ 1-2: กระดานเกม (Game Board) -->
+                <div class="lg:col-span-2 bg-white rounded-2xl p-6 border border-[#ebdcb9] shadow-lg flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 class="text-xl font-bold text-[#2d241e] flex items-center gap-2">
+                                <i class="fa-solid fa-map-location-dot text-[#b85a38]"></i> เส้นทางแผนที่ภาษาถิ่นสี่ภาค
+                            </h3>
+                            <span id="game-status" class="bg-emerald-100 text-emerald-800 text-xs px-3 py-1 rounded-full font-bold">กำลังเล่น</span>
+                        </div>
+
+                        <!-- ตัวกระดานช่องเดินทาง (Winding Board Track) -->
+                        <div id="board-grid" class="grid grid-cols-4 gap-3 md:gap-4 mb-6">
+                            <!-- ช่องเริ่มเดินทาง (START) -->
+                            <div class="board-tile bg-[#2d241e] text-white p-4 rounded-xl flex flex-col items-center justify-center min-h-[100px] text-center relative overflow-hidden" id="tile-0">
+                                <span class="text-xs font-bold tracking-wider text-amber-300">START</span>
+                                <span class="text-sm font-semibold">กรุงเทพฯ</span>
+                                <div class="flex gap-1 mt-2 justify-center flex-wrap" id="token-holder-0"></div>
+                            </div>
+                            
+                            <!-- ช่อง 1: ภาคเหนือ (บ่าขนัด) -->
+                            <div class="board-tile bg-[#fcf8f2] border-2 border-[#ebdcb9] p-3 rounded-xl flex flex-col items-center justify-between min-h-[100px] text-center relative" id="tile-1">
+                                <span class="absolute top-1 left-1 text-[10px] font-bold text-gray-400">1</span>
+                                <span class="bg-[#5f6d54] text-white text-[9px] px-1.5 py-0.5 rounded-full">ถิ่นเหนือ</span>
+                                <span class="text-base font-bold mt-1 text-[#2d241e]" id="tile-text-1">บ่าขนัด</span>
+                                <div class="flex gap-1 mt-2 justify-center flex-wrap" id="token-holder-1"></div>
+                            </div>
+
+                            <!-- ช่อง 2: ภาคอีสาน (บักหุ่ง) -->
+                            <div class="board-tile bg-[#fcf8f2] border-2 border-[#ebdcb9] p-3 rounded-xl flex flex-col items-center justify-between min-h-[100px] text-center relative" id="tile-2">
+                                <span class="absolute top-1 left-1 text-[10px] font-bold text-gray-400">2</span>
+                                <span class="bg-[#b85a38] text-white text-[9px] px-1.5 py-0.5 rounded-full">ถิ่นอีสาน</span>
+                                <span class="text-base font-bold mt-1 text-[#2d241e]" id="tile-text-2">บักหุ่ง</span>
+                                <div class="flex gap-1 mt-2 justify-center flex-wrap" id="token-holder-2"></div>
+                            </div>
+
+                            <!-- ช่อง 3: ภาคใต้ (แหลง) -->
+                            <div class="board-tile bg-[#fcf8f2] border-2 border-[#ebdcb9] p-3 rounded-xl flex flex-col items-center justify-between min-h-[100px] text-center relative" id="tile-3">
+                                <span class="absolute top-1 left-1 text-[10px] font-bold text-gray-400">3</span>
+                                <span class="bg-[#3c6b8c] text-white text-[9px] px-1.5 py-0.5 rounded-full">ถิ่นใต้</span>
+                                <span class="text-base font-bold mt-1 text-[#2d241e]" id="tile-text-3">แหลง</span>
+                                <div class="flex gap-1 mt-2 justify-center flex-wrap" id="token-holder-3"></div>
+                            </div>
+
+                            <!-- แถวที่ 2 -->
+                            <div class="board-tile bg-[#fcf8f2] border-2 border-[#ebdcb9] p-3 rounded-xl flex flex-col items-center justify-between min-h-[100px] text-center relative" id="tile-7">
+                                <span class="absolute top-1 left-1 text-[10px] font-bold text-gray-400">7</span>
+                                <span class="bg-[#5f6d54] text-white text-[9px] px-1.5 py-0.5 rounded-full">ถิ่นเหนือ</span>
+                                <span class="text-base font-bold mt-1 text-[#2d241e]" id="tile-text-7">บ่าก้วยเต้ด</span>
+                                <div class="flex gap-1 mt-2 justify-center flex-wrap" id="token-holder-7"></div>
+                            </div>
+
+                            <div class="board-tile bg-[#fcf8f2] border-2 border-[#ebdcb9] p-3 rounded-xl flex flex-col items-center justify-between min-h-[100px] text-center relative" id="tile-6">
+                                <span class="absolute top-1 left-1 text-[10px] font-bold text-gray-400">6</span>
+                                <span class="bg-[#3c6b8c] text-white text-[9px] px-1.5 py-0.5 rounded-full">ถิ่นใต้</span>
+                                <span class="text-base font-bold mt-1 text-[#2d241e]" id="tile-text-6">ลอกอ</span>
+                                <div class="flex gap-1 mt-2 justify-center flex-wrap" id="token-holder-6"></div>
+                            </div>
+
+                            <div class="board-tile bg-[#fcf8f2] border-2 border-[#ebdcb9] p-3 rounded-xl flex flex-col items-center justify-between min-h-[100px] text-center relative" id="tile-5">
+                                <span class="absolute top-1 left-1 text-[10px] font-bold text-gray-400">5</span>
+                                <span class="bg-[#b85a38] text-white text-[9px] px-1.5 py-0.5 rounded-full">ถิ่นอีสาน</span>
+                                <span class="text-base font-bold mt-1 text-[#2d241e]" id="tile-text-5">แซ่บ</span>
+                                <div class="flex gap-1 mt-2 justify-center flex-wrap" id="token-holder-5"></div>
+                            </div>
+
+                            <div class="board-tile bg-[#fcf8f2] border-2 border-[#ebdcb9] p-3 rounded-xl flex flex-col items-center justify-between min-h-[100px] text-center relative" id="tile-4">
+                                <span class="absolute top-1 left-1 text-[10px] font-bold text-gray-400">4</span>
+                                <span class="bg-[#5f6d54] text-white text-[9px] px-1.5 py-0.5 rounded-full">ถิ่นเหนือ</span>
+                                <span class="text-base font-bold mt-1 text-[#2d241e]" id="tile-text-4">อู้</span>
+                                <div class="flex gap-1 mt-2 justify-center flex-wrap" id="token-holder-4"></div>
+                            </div>
+
+                            <!-- แถวที่ 3 -->
+                            <div class="board-tile bg-[#fcf8f2] border-2 border-[#ebdcb9] p-3 rounded-xl flex flex-col items-center justify-between min-h-[100px] text-center relative" id="tile-8">
+                                <span class="absolute top-1 left-1 text-[10px] font-bold text-gray-400">8</span>
+                                <span class="bg-[#b85a38] text-white text-[9px] px-1.5 py-0.5 rounded-full">ถิ่นอีสาน</span>
+                                <span class="text-base font-bold mt-1 text-[#2d241e]" id="tile-text-8">ขี้ตั๋ว</span>
+                                <div class="flex gap-1 mt-2 justify-center flex-wrap" id="token-holder-8"></div>
+                            </div>
+
+                            <div class="board-tile bg-[#fcf8f2] border-2 border-[#ebdcb9] p-3 rounded-xl flex flex-col items-center justify-between min-h-[100px] text-center relative" id="tile-9">
+                                <span class="absolute top-1 left-1 text-[10px] font-bold text-gray-400">9</span>
+                                <span class="bg-[#3c6b8c] text-white text-[9px] px-1.5 py-0.5 rounded-full">ถิ่นใต้</span>
+                                <span class="text-base font-bold mt-1 text-[#2d241e]" id="tile-text-9">หรอย</span>
+                                <div class="flex gap-1 mt-2 justify-center flex-wrap" id="token-holder-9"></div>
+                            </div>
+
+                            <div class="board-tile bg-[#fcf8f2] border-2 border-[#ebdcb9] p-3 rounded-xl flex flex-col items-center justify-between min-h-[100px] text-center relative" id="tile-10">
+                                <span class="absolute top-1 left-1 text-[10px] font-bold text-gray-400">10</span>
+                                <span class="bg-[#5f6d54] text-white text-[9px] px-1.5 py-0.5 rounded-full">ถิ่นเหนือ</span>
+                                <span class="text-base font-bold mt-1 text-[#2d241e]" id="tile-text-10">ขี้จุ๊</span>
+                                <div class="flex gap-1 mt-2 justify-center flex-wrap" id="token-holder-10"></div>
+                            </div>
+
+                            <div class="board-tile bg-[#fcf8f2] border-2 border-[#ebdcb9] p-3 rounded-xl flex flex-col items-center justify-between min-h-[100px] text-center relative" id="tile-11">
+                                <span class="absolute top-1 left-1 text-[10px] font-bold text-gray-400">11</span>
+                                <span class="bg-[#b85a38] text-white text-[9px] px-1.5 py-0.5 rounded-full">ถิ่นอีสาน</span>
+                                <span class="text-base font-bold mt-1 text-[#2d241e]" id="tile-text-11">บักมี่</span>
+                                <div class="flex gap-1 mt-2 justify-center flex-wrap" id="token-holder-11"></div>
+                            </div>
+
+                            <!-- แถวที่ 4 -->
+                            <div class="board-tile bg-[#fcf8f2] border-2 border-[#ebdcb9] p-3 rounded-xl flex flex-col items-center justify-between min-h-[100px] text-center relative" id="tile-15">
+                                <span class="absolute top-1 left-1 text-[10px] font-bold text-gray-400">15</span>
+                                <span class="bg-[#3c6b8c] text-white text-[9px] px-1.5 py-0.5 rounded-full">ถิ่นใต้</span>
+                                <span class="text-base font-bold mt-1 text-[#2d241e]" id="tile-text-15">หลบบ้าน</span>
+                                <div class="flex gap-1 mt-2 justify-center flex-wrap" id="token-holder-15"></div>
+                            </div>
+
+                            <div class="board-tile bg-[#fcf8f2] border-2 border-[#ebdcb9] p-3 rounded-xl flex flex-col items-center justify-between min-h-[100px] text-center relative" id="tile-14">
+                                <span class="absolute top-1 left-1 text-[10px] font-bold text-gray-400">14</span>
+                                <span class="bg-[#b85a38] text-white text-[9px] px-1.5 py-0.5 rounded-full">ถิ่นอีสาน</span>
+                                <span class="text-base font-bold mt-1 text-[#2d241e]" id="tile-text-14">เมือบ้าน</span>
+                                <div class="flex gap-1 mt-2 justify-center flex-wrap" id="token-holder-14"></div>
+                            </div>
+
+                            <div class="board-tile bg-[#fcf8f2] border-2 border-[#ebdcb9] p-3 rounded-xl flex flex-col items-center justify-between min-h-[100px] text-center relative" id="tile-13">
+                                <span class="absolute top-1 left-1 text-[10px] font-bold text-gray-400">13</span>
+                                <span class="bg-[#5f6d54] text-white text-[9px] px-1.5 py-0.5 rounded-full">ถิ่นเหนือ</span>
+                                <span class="text-base font-bold mt-1 text-[#2d241e]" id="tile-text-13">ปิ๊กบ้าน</span>
+                                <div class="flex gap-1 mt-2 justify-center flex-wrap" id="token-holder-13"></div>
+                            </div>
+
+                            <div class="board-tile bg-[#fcf8f2] border-2 border-[#ebdcb9] p-3 rounded-xl flex flex-col items-center justify-between min-h-[100px] text-center relative" id="tile-12">
+                                <span class="absolute top-1 left-1 text-[10px] font-bold text-gray-400">12</span>
+                                <span class="bg-[#3c6b8c] text-white text-[9px] px-1.5 py-0.5 rounded-full">ถิ่นใต้</span>
+                                <span class="text-base font-bold mt-1 text-[#2d241e]" id="tile-text-12">หลาด</span>
+                                <div class="flex gap-1 mt-2 justify-center flex-wrap" id="token-holder-12"></div>
+                            </div>
+                        </div>
+
+                        <!-- แดนเส้นชัยและแดนรางวัล -->
+                        <div class="w-full bg-[#f7eed8] border-2 border-[#ebdcb9] rounded-2xl p-4 flex flex-col md:flex-row justify-between items-center gap-4 text-center md:text-left relative overflow-hidden" id="tile-16">
+                            <div class="flex items-center gap-3">
+                                <span class="text-3xl">🏆</span>
+                                <div>
+                                    <h4 class="font-bold text-lg text-[#2d241e]">เส้นชัย: "แดนไทยรวมใจ"</h4>
+                                    <p class="text-xs text-gray-500">สะสมพลังความรู้ภาษาถิ่น พัฒนาความเป็นอันหนึ่งอันเดียวกัน</p>
+                                </div>
+                            </div>
+                            <div class="flex gap-1 mt-2 md:mt-0 justify-center flex-wrap" id="token-holder-16"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- คอลัมน์ที่ 3: แผงควบคุมและคะแนนเกม (Control Panel & Dashboard) -->
+                <div class="flex flex-col gap-6">
+                    <!-- แสดงสเตตัสและการจัดทีมในห้อง -->
+                    <div class="bg-white rounded-2xl p-6 border border-[#ebdcb9] shadow-lg">
+                        <h4 class="text-lg font-bold mb-4 flex items-center gap-2 border-b pb-2">
+                            <i class="fa-solid fa-people-group text-[#5f6d54]"></i> ข้อมูลและคะแนนแต่ละทีม
+                        </h4>
+                        
+                        <!-- รายการคะแนนและการสะสม -->
+                        <div class="flex flex-col gap-3" id="teams-scoreboard">
+                            <!-- จะเจนเนอเรตโดย JavaScript -->
+                        </div>
+                    </div>
+
+                    <!-- แท่นควบคุมการเดินหมากและหมุนลูกเต๋า (Dice Roller Panel) -->
+                    <div class="bg-white rounded-2xl p-6 border border-[#ebdcb9] shadow-lg text-center relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-full h-1 bg-[#b85a38]"></div>
+                        <h4 class="text-base font-bold text-gray-400 uppercase tracking-widest mb-2">Turn of Team</h4>
+                        <div id="active-team-banner" class="text-2xl font-bold text-[#b85a38] mb-4">
+                            -
+                        </div>
+
+                        <!-- แอนิเมชันลูกเต๋าแบบมินิมัลแต่อินเตอร์แอคทีฟ -->
+                        <div class="flex flex-col items-center justify-center my-6">
+                            <div id="dice-element" class="w-20 h-20 bg-white border-4 border-[#2d241e] rounded-2xl flex items-center justify-center text-4xl font-extrabold shadow-md transition-all duration-300">
+                                <i class="fa-solid fa-dice-one text-gray-500"></i>
+                            </div>
+                            <p id="dice-result-text" class="text-xs text-gray-400 mt-2">คลิก "หมุนลูกเต๋า" ด้านล่างเพื่อเดินหมาก (1-4 ช่อง)</p>
+                        </div>
+
+                        <!-- ปุ่มกดดำเนินเกม -->
+                        <div class="flex flex-col gap-2">
+                            <button id="btn-roll" onclick="rollDice()" class="w-full bg-[#b85a38] text-white hover:bg-[#964324] py-3.5 rounded-xl font-bold shadow-lg transition-all flex items-center justify-center gap-2 text-lg">
+                                <i class="fa-solid fa-spinner animate-spin hidden" id="spin-icon"></i>
+                                <i class="fa-solid fa-dice"></i> หมุนลูกเต๋าเดินหน้า!
+                            </button>
+                            <button onclick="resetGame()" class="text-xs text-gray-400 hover:text-red-500 mt-2 font-medium transition-all">
+                                <i class="fa-solid fa-arrow-rotate-left"></i> ตั้งค่าการเล่นใหม่ (Reset)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================= TAB 2: FLASHCARDS (คลังบัตรคำ) ======================= -->
+        <section id="tab-flashcards" class="tab-content hidden">
+            <div class="no-print bg-[#ebdcb9]/40 border-l-4 border-[#b85a38] p-4 rounded-r-lg mb-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div class="flex gap-2">
+                    <span class="text-2xl">💡</span>
+                    <div>
+                        <h4 class="font-bold text-gray-800">คลังบัตรคำศัพท์ภาษาถิ่นเชิงกายภาพเพื่อความเสมอภาค</h4>
+                        <p class="text-xs text-gray-600 mt-0.5">คลิกที่บัตรคำด้านล่างเพื่อทำการ "พลิกคำแปล" เพื่อเปรียบเทียบคำถิ่นกับไทยมาตรฐาน</p>
+                    </div>
+                </div>
+                <div class="flex gap-2 flex-wrap">
+                    <button onclick="filterCards('all')" class="card-filter-btn px-4 py-1.5 bg-[#b85a38] text-white text-xs font-bold rounded-lg transition-all">ทั้งหมด</button>
+                    <button onclick="filterCards('north')" class="card-filter-btn px-4 py-1.5 bg-gray-200 text-gray-800 text-xs font-bold rounded-lg transition-all hover:bg-[#5f6d54] hover:text-white">ถิ่นเหนือ</button>
+                    <button onclick="filterCards('isan')" class="card-filter-btn px-4 py-1.5 bg-gray-200 text-gray-800 text-xs font-bold rounded-lg transition-all hover:bg-[#b85a38] hover:text-white">ถิ่นอีสาน</button>
+                    <button onclick="filterCards('south')" class="card-filter-btn px-4 py-1.5 bg-gray-200 text-gray-800 text-xs font-bold rounded-lg transition-all hover:bg-[#3c6b8c] hover:text-white">ถิ่นใต้</button>
+                </div>
+            </div>
+
+            <!-- กล่องกริดบรรจุบัตรคำศัพท์ภาษาถิ่น -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-6" id="flashcards-container">
+                <!-- เจนเนอเรตโดย JavaScript อัตโนมัติเพื่อคงความยืดหยุ่น -->
+            </div>
+        </section>
+
+        <!-- ======================= TAB 3: AI LAB (AI ห้องปฏิบัติการคำถิ่น) ======================= -->
+        <section id="tab-ai-lab" class="tab-content hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <!-- ฝั่งซ้าย: แชทและแปลคำถิ่นกับปราชญ์ชาวบ้าน AI (7 Cols) -->
+                <div class="lg:col-span-7 bg-white rounded-2xl p-6 border border-[#ebdcb9] shadow-lg flex flex-col justify-between min-h-[500px]">
+                    <div>
+                        <div class="flex items-center justify-between border-b pb-4 mb-4">
+                            <h3 class="text-xl font-bold text-[#2d241e] flex items-center gap-2">
+                                <i class="fa-solid fa-comments text-amber-600 animate-bounce"></i> สนทนาภาษาถิ่นกับปราชญ์ชาวบ้าน AI
+                            </h3>
+                            <span class="bg-blue-100 text-blue-800 text-xs font-bold px-2.5 py-1 rounded-full">
+                                Model: Gemini 3.1 & TTS
+                            </span>
+                        </div>
+                        
+                        <!-- กล่องเลือกตัวละครปราชญ์ AI -->
+                        <div class="grid grid-cols-3 gap-3 mb-6">
+                            <button onclick="selectAINative('north')" id="ai-char-north" class="ai-char-btn p-3 rounded-xl border-2 border-amber-500 bg-amber-50 flex flex-col items-center text-center transition-all">
+                                <span class="text-2xl">👵</span>
+                                <span class="font-bold text-xs mt-1 text-[#2d241e]">ป้าบัวเงิน (เหนือ)</span>
+                                <span class="text-[9px] text-emerald-800 mt-0.5 bg-emerald-50 px-1 rounded">ใจดี อ่อนหวาน</span>
+                            </button>
+                            <button onclick="selectAINative('isan')" id="ai-char-isan" class="ai-char-btn p-3 rounded-xl border border-gray-200 flex flex-col items-center text-center transition-all hover:bg-gray-50">
+                                <span class="text-2xl">👴</span>
+                                <span class="font-bold text-xs mt-1 text-[#2d241e]">พ่อใหญ่เคน (อีสาน)</span>
+                                <span class="text-[9px] text-amber-800 mt-0.5 bg-amber-50 px-1 rounded">ม่วนซื่น ตลกดี</span>
+                            </button>
+                            <button onclick="selectAINative('south')" id="ai-char-south" class="ai-char-btn p-3 rounded-xl border border-gray-200 flex flex-col items-center text-center transition-all hover:bg-gray-50">
+                                <span class="text-2xl">🧔</span>
+                                <span class="font-bold text-xs mt-1 text-[#2d241e]">พี่หลวงไข่ (ใต้)</span>
+                                <span class="text-[9px] text-blue-800 mt-0.5 bg-blue-50 px-1 rounded">แหลงใต้ รวดเร็ว</span>
+                            </button>
+                        </div>
+
+                        <!-- กล่องประวัติการแชท (Chat History) -->
+                        <div id="ai-chat-history" class="space-y-4 max-h-[300px] overflow-y-auto mb-4 p-3 bg-gray-50 rounded-xl border border-gray-100">
+                            <div class="flex items-start gap-2.5">
+                                <div class="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center text-base">👵</div>
+                                <div class="bg-white border p-3 rounded-r-xl rounded-bl-xl text-sm shadow-sm max-w-[85%]">
+                                    <p class="font-bold text-xs text-amber-800 mb-0.5">ป้าบัวเงิน (ถิ่นเหนือ)</p>
+                                    ยินดีต้อนรับเน้อลูกหลานปักษ์ใต้ยันเหนือสุด พิมพ์บอกป้าหน่อยว่าอยากให้ป้าสอนพูดคำเมือง หรือแปลประโยคอะไรให้บ้างจ้าว?
+                                    <button onclick="playTTS('ยินดีต้อนรับเน้อลูกหลานปักษ์ใต้ยันเหนือสุด พิมพ์บอกป้าหน่อยว่าอยากให้ป้าสอนพูดคำเมือง หรือแปลประโยคอะไรให้บ้างจ้าว?', 'Leda')" class="mt-2 block bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-[10px] px-2 py-1 rounded border border-emerald-200 transition-all font-bold">
+                                        <i class="fa-solid fa-volume-high"></i> ฟังเสียงอู้คำเมือง
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- กล่องส่งข้อความ -->
+                    <div class="border-t pt-4">
+                        <div class="flex gap-2">
+                            <input type="text" id="ai-chat-input" placeholder="พิมพ์ประโยคภาษาไทยมาตรฐาน เช่น 'พรุ่งนี้จะกลับบ้านไปกินส้มตำสับปะรดนะ'..." class="flex-grow p-3 border-2 border-[#ebdcb9] focus:border-[#b85a38] rounded-xl text-sm outline-none">
+                            <button onclick="sendChatMessage()" id="btn-send-chat" class="bg-[#b85a38] hover:bg-[#964324] text-white font-bold px-6 py-3 rounded-xl shadow-md transition-all flex items-center gap-2">
+                                <i class="fa-solid fa-paper-plane"></i> แปลด้วย AI
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ฝั่งขวา: เครื่องสร้างการทดสอบ ด่านใหม่ ด้วย AI และ เครื่องสร้างรายงานวิทยฐานะ PA (5 Cols) -->
+                <div class="lg:col-span-5 flex flex-col gap-6">
+                    <div class="bg-gradient-to-br from-purple-50 to-white rounded-2xl p-6 border border-[#ebdcb9] shadow-lg">
+                        <div class="flex items-center gap-3 border-b border-purple-100 pb-3 mb-4">
+                            <div class="bg-purple-600 text-white p-2.5 rounded-lg">
+                                <i class="fa-solid fa-magic text-base animate-spin-slow"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-lg text-purple-900">เครื่องกำเนิดคำถามอัจฉริยะ</h4>
+                                <p class="text-xs text-purple-600 mt-0.5">ใช้ Gemini สร้างคำถามด่านบอร์ดเกมชุดใหม่</p>
+                            </div>
+                        </div>
+
+                        <p class="text-xs text-purple-800 mb-4 leading-relaxed">
+                            ต้องการด่านทดสอบคำศัพท์หมวดหมู่ไหนเป็นพิเศษหรือไม่? กดคลิกสร้างคำศัพท์ชุดใหม่ จากนั้นปัญญาประดิษฐ์จะทำการคำนวณและประมวลผลเพื่อสุ่มคำถาม 5 ด่านใหม่ให้ทันที!
+                        </p>
+
+                        <!-- เมนูตัวเลือกหมวดหมู่ -->
+                        <div class="grid grid-cols-2 gap-2.5 mb-5">
+                            <div>
+                                <label class="text-[10px] uppercase font-bold text-purple-700 block mb-1">หมวดหมู่เป้าหมาย</label>
+                                <select id="ai-category-select" class="w-full p-2.5 border-2 border-purple-200 rounded-xl text-xs bg-white focus:outline-none">
+                                    <option value="ทั่วไป">ทั่วไป (สุ่มคละหมวด)</option>
+                                    <option value="พืชผักและผลไม้ท้องถิ่น">พืชผักและผลไม้</option>
+                                    <option value="อาหารพื้นเมืองแสนอร่อย">อาหารและเมนูสตรีทฟู้ด</option>
+                                    <option value="คำกริยาและพฤติกรรม">คำกริยา/ท่าทาง</option>
+                                    <option value="ความรู้สึกและคำอุทาน">ความรู้สึก/คำอุทาน</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="text-[10px] uppercase font-bold text-purple-700 block mb-1">ระดับความยาก</label>
+                                <select id="ai-level-select" class="w-full p-2.5 border-2 border-purple-200 rounded-xl text-xs bg-white focus:outline-none">
+                                    <option value="ง่าย">ป.5 ระดับเริ่มต้น (ง่าย)</option>
+                                    <option value="ท้าทาย">ประลองไหวพริบ (ท้าทาย)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- ปุ่มสร้างสรรค์ -->
+                        <button onclick="generateAIQuestions()" id="btn-generate-questions" class="w-full bg-purple-700 hover:bg-purple-800 text-white font-bold py-3.5 rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
+                            <i id="ai-gen-icon" class="fa-solid fa-sparkles"></i> สร้างคำศัพท์ท้าทายชุดใหม่ (5 ข้อ)
+                        </button>
+
+                        <!-- หน้าต่างแสดงด่านที่สร้างสำเร็จ -->
+                        <div id="ai-result-panel" class="hidden mt-5 p-4 bg-white border border-purple-100 rounded-xl shadow-inner">
+                            <h5 class="text-xs font-bold text-purple-800 mb-2 flex items-center justify-between">
+                                <span>คำศัพท์ที่ปัญญาประดิษฐ์สร้างสำเร็จ:</span>
+                                <span class="bg-green-100 text-green-800 px-1.5 py-0.5 rounded text-[10px] font-bold">พร้อมใช้งาน</span>
+                            </h5>
+                            <div id="ai-preview-list" class="space-y-1.5 max-h-[160px] overflow-y-auto text-xs text-gray-600 mb-4">
+                                <!-- รายชื่อพรีวิวของคำศัพท์ -->
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button onclick="importAIQuestions()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 rounded-lg text-xs transition-all flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-file-import"></i> นำเข้าระบบจริง
+                                </button>
+                                <button onclick="clearAIQuestions()" class="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold py-2 rounded-lg text-xs transition-all flex items-center justify-center gap-1.5">
+                                    ยกเลิกคำถามนี้
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ฟีเจอร์ใหม่: เครื่องวิเคราะห์และเขียนรายงานความก้าวหน้า PA (วิทยฐานะ) -->
+                    <div class="bg-gradient-to-br from-emerald-50 to-white rounded-2xl p-6 border border-emerald-200 shadow-lg">
+                        <div class="flex items-center gap-3 border-b border-emerald-100 pb-3 mb-4">
+                            <div class="bg-emerald-600 text-white p-2.5 rounded-lg">
+                                <i class="fa-solid fa-file-invoice-dollar text-base"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-lg text-emerald-900">AI เขียนรายงานผลลัพธ์รายคาบ (PA)</h4>
+                                <p class="text-xs text-emerald-600 mt-0.5">สรุปรายงานวิชาการด้วยผลคะแนนบอร์ดเกมปัจจุบัน</p>
+                            </div>
+                        </div>
+
+                        <p class="text-xs text-emerald-800 mb-4 leading-relaxed">
+                            ระบบจะดึงข้อมูลการแข่งขัน คะแนน และสถิติความร่วมมือปัจจุบันของนักเรียนทั้ง 4 ทีมมาประมวลผล เพื่อให้ Gemini ร่างข้อความรายงานทางการวิชาการที่เหมาะสมสำหรับใส่ในบันทึกหลังแผนหรือวิทยฐานะชำนาญการพิเศษ
+                        </p>
+
+                        <button onclick="generatePAReport()" id="btn-generate-report" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-3 rounded-xl shadow-md transition-all flex items-center justify-center gap-2 text-xs">
+                            <i id="report-gen-icon" class="fa-solid fa-file-signature"></i> ดึงคะแนน & สรุปบันทึกข้อตกลง PA รายคาบ
+                        </button>
+
+                        <div id="ai-report-panel" class="hidden mt-4 p-4 bg-white border border-emerald-100 rounded-xl shadow-inner">
+                            <h5 class="text-xs font-bold text-emerald-800 mb-2 flex items-center justify-between">
+                                <span>ร่างสรุปผลงานระดับชำนาญการพิเศษ:</span>
+                                <button onclick="copyToClipboard('ai-report-text')" class="text-[10px] text-blue-600 hover:text-blue-800 font-bold"><i class="fa-solid fa-copy"></i> คัดลอกข้อความ</button>
+                            </h5>
+                            <textarea id="ai-report-text" class="w-full h-32 p-2 border border-emerald-100 rounded-lg text-xs text-gray-700 focus:outline-none" readonly></textarea>
+                            <p class="text-[10px] text-gray-400 mt-1">คัดลอกไปประกอบหัวข้อ "บันทึกผลการจัดการเรียนรู้" หรือ "รายงานผลลัพธ์การเรียนรู้ของผู้เรียนตามข้อตกลง PA"</p>
+                        </div>
+                    </div>
+
+                    <!-- คำแนะนำการประเมินวิทยฐานะประกอบ AI -->
+                    <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200 text-xs text-slate-600 leading-relaxed">
+                        <h4 class="font-bold text-slate-800 mb-1 flex items-center gap-1.5">
+                            <i class="fa-solid fa-award text-amber-600"></i> บันทึกเทคนิคการประเมิน (วิทยฐานะครู)
+                        </h4>
+                        ในการส่งประเมินวิทยฐานะ การมีฟีเจอร์ AI ชุดนี้แสดงถึง **"การริเริ่มและพัฒนาระบบสื่อนวัตกรรมเชิงลึกร่วมกับ AI"** เพื่อประหยัดเวลาเตรียมสอนของครู และรองรับการสอนแบบยืดหยุ่น (Differentiated Instruction) โดยครูสามารถปรับความยากง่ายตามพื้นฐานผู้เรียนได้ทันทีบนจอโปรเจกเตอร์
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================= TAB 4: PRINTABLES (สื่อกระดาษ) ======================= -->
+        <section id="tab-printables" class="tab-content hidden">
+            <div class="no-print bg-green-50 border-l-4 border-green-600 p-4 rounded-r-lg mb-8 flex justify-between items-center shadow-sm">
+                <div class="flex gap-3">
+                    <span class="text-2xl">🖨️</span>
+                    <div>
+                        <h4 class="font-bold text-green-900">สั่งพิมพ์เอกสารสำหรับนักเรียน (Print to PDF / Paper)</h4>
+                        <p class="text-xs text-green-800 mt-0.5">หน้านี้ได้รับการปรับตั้งสไตล์การสั่งพิมพ์มาเป็นพิเศษ กดปุ่ม **"พิมพ์หน้านี้เป็น PDF"** ด้านข้าง ระบบจะตัดส่วนเมนูและแสดงเฉพาะ "ใบงานการจำลองความรู้" เพื่อแจกให้เด็กนำไปทำที่บ้านหรือที่โต๊ะ</p>
+                    </div>
+                </div>
+                <button onclick="window.print();" class="bg-green-600 hover:bg-green-700 text-white font-bold py-2.5 px-5 rounded-xl shadow-md transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-file-pdf"></i> สั่งพิมพ์ / บันทึกเป็น PDF
+                </button>
+            </div>
+
+            <!-- เขตพื้นที่สำหรับพิมพ์ (Print Area) -->
+            <div class="print-area bg-white rounded-2xl p-8 border border-gray-200 shadow-xl">
+                <!-- โลโก้และชื่อแผนงานสำหรับการพิมพ์อย่างเป็นทางการ -->
+                <div class="border-b-2 border-gray-800 pb-6 mb-8 text-center">
+                    <h2 class="text-2xl font-bold text-gray-800 tracking-wide">ใบกิจกรรมบูรณาการความรู้เชิงรุก "แผนที่เมนูคำถิ่น 4 ภาค"</h2>
+                    <p class="text-sm text-gray-500 mt-1">วิชาภาษาไทย (ท15101) ระดับชั้นประถมศึกษาปีที่ 5 • ครูผู้สอน: นางสาวศุภิสรา กาทอง</p>
+                    <div class="flex justify-center gap-12 mt-4 text-xs font-semibold text-gray-600">
+                        <span>ชื่อ-นามสกุล: ..........................................................................</span>
+                        <span>ชั้น ป.5/........ เลขที่: .........</span>
+                        <span>วันที่: ....................................</span>
+                    </div>
+                </div>
+
+                <!-- องค์ประกอบที่ 1 ของการพิมพ์: ตารางจับคู่คำศัพท์ -->
+                <div class="mb-8">
+                    <h4 class="text-base font-bold text-gray-800 mb-3 flex items-center gap-2">
+                        <span class="bg-gray-800 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center">1</span> 
+                        ตอนที่ 1: ถอดรหัสลับสารพัดภาษาถิ่น (ให้นักเรียนเขียนคำศัพท์ภาษาไทยมาตรฐานให้ถูกต้องตรงตามคำแปล)
+                    </h4>
+                    <table class="w-full border-collapse border-2 border-gray-800 text-sm">
+                        <thead>
+                            <tr class="bg-gray-100">
+                                <th class="border-2 border-gray-800 p-3 text-left w-1/4">ภาษาถิ่น</th>
+                                <th class="border-2 border-gray-800 p-3 text-left w-1/4">ประเภทภาษาถิ่น</th>
+                                <th class="border-2 border-gray-800 p-3 text-left w-2/4">คำแปลภาษาไทยมาตรฐาน</th>
+                            </tr>
+                        </thead>
+                        <tbody id="print-table-body">
+                            <tr>
+                                <td class="border border-gray-800 p-3 font-semibold">บ่าขนัด</td>
+                                <td class="border border-gray-800 p-3 text-gray-600">ถิ่นเหนือ</td>
+                                <td class="border border-gray-800 p-3 text-gray-400 font-light">...........................................................................................................</td>
+                            </tr>
+                            <tr>
+                                <td class="border border-gray-800 p-3 font-semibold">บักหุ่ง</td>
+                                <td class="border border-gray-800 p-3 text-gray-600">ถิ่นอีสาน</td>
+                                <td class="border border-gray-800 p-3 text-gray-400 font-light">...........................................................................................................</td>
+                            </tr>
+                            <tr>
+                                <td class="border border-gray-800 p-3 font-semibold">ลอกอ</td>
+                                <td class="border border-gray-800 p-3 text-gray-600">ถิ่นใต้</td>
+                                <td class="border border-gray-800 p-3 text-gray-400 font-light">...........................................................................................................</td>
+                            </tr>
+                            <tr>
+                                <td class="border border-gray-800 p-3 font-semibold">ปิ๊กบ้าน</td>
+                                <td class="border border-gray-800 p-3 text-gray-600">ถิ่นเหนือ</td>
+                                <td class="border border-gray-800 p-3 text-gray-400 font-light">...........................................................................................................</td>
+                            </tr>
+                            <tr>
+                                <td class="border border-gray-800 p-3 font-semibold">ขี้ตั๋ว</td>
+                                <td class="border border-gray-800 p-3 text-gray-600">ถิ่นอีสาน</td>
+                                <td class="border border-gray-800 p-3 text-gray-400 font-light">...........................................................................................................</td>
+                            </tr>
+                            <tr>
+                                <td class="border border-gray-800 p-3 font-semibold">แหลง</td>
+                                <td class="border border-gray-800 p-3 text-gray-600">ถิ่นใต้</td>
+                                <td class="border border-gray-800 p-3 text-gray-400 font-light">...........................................................................................................</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- องค์ประกอบที่ 2 ของการพิมพ์: การคราฟต์ "สมุดเมนู 4 ภาคทำมือ" -->
+                <div class="page-break border-t-2 border-dashed border-gray-400 pt-8 mt-8">
+                    <h4 class="text-base font-bold text-gray-800 mb-2 flex items-center gap-2">
+                        <span class="bg-gray-800 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center">2</span> 
+                        ตอนที่ 2: โครงร่างสำหรับสร้าง "สมุดเมนู 4 ภาคทำมือ" (ชิ้นงานที่ไม่มีข้อจำกัดทางเทคโนโลยี)
+                    </h4>
+                    <p class="text-xs text-gray-500 mb-4">ให้นักเรียนตัดการ์ดรูปอาหารและพืชผักด้านล่าง นำไปทาสี และจัดกลุ่มเพื่อแปะหน้าปกตามจังหวัดและท้องถิ่นที่จัดจำแนก</p>
+                    
+                    <div class="grid grid-cols-3 gap-4 border-2 border-gray-800 p-4 rounded-xl bg-gray-50">
+                        <div class="border-2 border-dashed border-gray-400 p-4 rounded-lg flex flex-col items-center justify-center min-h-[140px] text-center bg-white">
+                            <span class="text-3xl mb-1">🍍</span>
+                            <span class="font-bold text-sm">บ่าขนัด (ถิ่นเหนือ)</span>
+                            <p class="text-[10px] text-gray-400 mt-1">วาดและระบายสีอาหารที่ใส่สิ่งนี้ เช่น แกงคั่วบ่าขนัด</p>
+                        </div>
+                        <div class="border-2 border-dashed border-gray-400 p-4 rounded-lg flex flex-col items-center justify-center min-h-[140px] text-center bg-white">
+                            <span class="text-3xl mb-1">🥗</span>
+                            <span class="font-bold text-sm">ตำบักหุ่ง (ถิ่นอีสาน)</span>
+                            <p class="text-[10px] text-gray-400 mt-1">วาดและระบายสีอาหารยอดฮิตของภาคอีสาน</p>
+                        </div>
+                        <div class="border-2 border-dashed border-gray-400 p-4 rounded-lg flex flex-col items-center justify-center min-h-[140px] text-center bg-white">
+                            <span class="text-3xl mb-1">🥭</span>
+                            <span class="font-bold text-sm">ลอกอ (ถิ่นใต้)</span>
+                            <p class="text-[10px] text-gray-400 mt-1">วาดรูปส้มตำปักษ์ใต้ที่ใช้ผลไม้ชนิดนี้</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================= TAB 5: GUIDE (คู่มือผู้สอน) ======================= -->
+        <section id="tab-guide" class="tab-content hidden">
+            <div class="bg-white rounded-2xl p-6 md:p-8 border border-[#ebdcb9] shadow-lg flex flex-col gap-6">
+                <div class="flex items-center gap-3 border-b pb-4">
+                    <span class="text-3xl">📘</span>
+                    <div>
+                        <h3 class="text-xl font-bold text-[#2d241e]">คู่มือสื่อนวัตกรรมเชิงลึกเพื่อการส่งประเมินวิทยฐานะ</h3>
+                        <p class="text-xs text-gray-500">มุ่งผลสัมฤทธิ์อย่างเป็นรูปธรรม แก้ไขปัญหาความเหลื่อมล้ำในการเข้าถึงสื่อนวัตกรรมดิจิทัล</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-[#f7eed8]/50 p-5 rounded-xl border border-[#ebdcb9]">
+                        <h4 class="font-bold text-[#b85a38] text-base mb-2 flex items-center gap-2">
+                            <i class="fa-solid fa-circle-check"></i> ขั้นตอนการจัดกระบวนการเรียนรู้ (5 ขั้นตอน)
+                        </h4>
+                        <ul class="text-sm space-y-3 text-gray-700">
+                            <li><strong>ขั้นที่ 1 (กระตุ้น):</strong> ใช้บัตรกล่องปริศนาแบบหยิบตัวจริงสุ่มคำศัพท์ "เหนือ อีสาน ใต้" ให้เด็กๆ เล่นทายความหมาย</li>
+                            <li><strong>ขั้นที่ 2 (ท้าทาย):</strong> ตั้งสถานการณ์ว่าพวกเราเป็นนักท่องเที่ยวที่หลงรักอาหารไทย แต่สั่งอาหารไม่ถูกเพราะคนละภาษา จึงต้องเล่นเกม</li>
+                            <li><strong>ขั้นที่ 3 (สะท้อนคิด):</strong> หมุนลูกเต๋าทางหน้าจอ (โปรเจกเตอร์) นำตอบสะสมคะแนนบนกระดานเพื่อสะท้อนคิด</li>
+                            <li><strong>ขั้นที่ 4 (ร่วมคราฟต์):</strong> แจกใบงานชุดสร้าง **"สมุดเมนู 4 ภาคทำมือ"** ลงมือวาดระบายสี ปฏิสัมพันธ์ทางกายภาพ</li>
+                            <li><strong>ขั้นที่ 5 (สะท้อนเรื่อง):</strong> โหวตคะแนนโดยใช้แผงตรวจคะแนนบอร์ดแปะกาวตีนตุ๊กแก</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-[#f7eed8]/50 p-5 rounded-xl border border-[#ebdcb9]">
+                        <h4 class="font-bold text-[#5f6d54] text-base mb-2 flex items-center gap-2">
+                            <i class="fa-solid fa-award"></i> สรุปแนวคิดการยื่นวิทยฐานะชำนาญการพิเศษ
+                        </h4>
+                        <p class="text-sm text-gray-700 leading-relaxed">
+                            ความล้ำค่าของนวัตกรรมชุดนี้คือ **การเปลี่ยนจุดอ่อนจากการที่เด็กไม่มีโทรศัพท์มือถือส่วนตัว ให้กลายเป็นจุดเด่นเชิงวิชาการ** โดยการผสมผสานสื่อดิจิทัลบนจอโปรเจกเตอร์ใหญ่ของโรงเรียน (ครูนำเล่น) เข้ากับชุดใบงานกระดาษและงานประดิษฐ์ทำมือ (นักเรียนคราฟต์เอง) 
+                            <br><br>
+                            สิ่งนี้จะแสดงให้คณะกรรมการเห็นถึงความรู้เรื่องความปลอดภัยทางเทคโนโลยี การมีส่วนร่วมอย่างเท่าเทียม การหลีกเลี่ยงความเหลื่อมล้ำ และชิ้นงานจริงแบบ 3 มิติเชิงประจักษ์ที่มีคุณภาพสูง
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- หน้าต่าง Modal สำหรับความท้าทาย/คำทายคำศัพท์ภาษาถิ่นเมื่อตกช่องเดินทาง -->
+    <div id="challenge-modal" class="no-print fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 md:p-8 border-4 border-[#b85a38] shadow-2xl relative">
+            <div class="absolute -top-5 left-1/2 -translate-x-1/2 bg-[#b85a38] text-white py-2 px-6 rounded-full font-bold text-sm tracking-wide shadow-md flex items-center gap-1">
+                <span>ด่านคำถิ่นท้าทาย!</span>
+            </div>
+            
+            <div class="text-center mt-4">
+                <span id="modal-region-tag" class="bg-[#5f6d54] text-white text-xs px-3 py-1 rounded-full font-bold">ภาษาถิ่น</span>
+                <div class="flex items-center justify-center gap-2 mt-3 mb-1">
+                    <h3 id="modal-word-title" class="text-4xl font-extrabold text-[#2d241e]">บ่าขนัด</h3>
+                    <button id="modal-speak-btn" class="bg-amber-100 text-amber-800 hover:bg-amber-200 p-2 rounded-full text-sm shadow-sm transition-all" title="ฟังสำเนียง AI พูดคำนี้">
+                        <i class="fa-solid fa-volume-high"></i>
+                    </button>
+                </div>
+                <p class="text-xs text-gray-400">คำศัพท์นี้มีความหมายตรงกับคำภาษาไทยมาตรฐานในข้อใด?</p>
+            </div>
+
+            <!-- คำถามตัวเลือกตอบคำศัพท์ (Multiple Choice Choices) -->
+            <div class="grid grid-cols-1 gap-3 mt-6" id="choices-container">
+                <!-- เจนเนอเรตอัตโนมัติด้วย JS -->
+            </div>
+
+            <div class="mt-6 flex justify-between items-center text-xs text-gray-400 border-t pt-4">
+                <span>หากตอบถูกกลุ่มจะได้รับ <strong class="text-emerald-600">+10 คะแนน</strong></span>
+                <span id="modal-team-turn-label">รอบของทีม: -</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- หน้าต่าง Modal แสดงผลผู้ชนะหลังเกมจบสำเร็จ (Victory Screen) -->
+    <div id="victory-modal" class="no-print fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4 hidden">
+        <div class="bg-[#fdfaf4] rounded-3xl max-w-md w-full p-8 border-8 border-yellow-500 shadow-2xl text-center relative">
+            <div class="text-6xl mb-4">🏆🎉</div>
+            <h2 class="text-3xl font-extrabold text-[#2d241e]">ยินดีด้วยกับทีมที่ชนะ!</h2>
+            <p class="text-gray-600 mt-2">ทุกคนมีความสามัคคีและช่วยเหลือเกื้อกูลกันจนประสบความสำเร็จในการสะสมภาษาถิ่นสี่ภาค</p>
+            
+            <div class="bg-yellow-100 border-2 border-yellow-400 rounded-xl p-4 my-6">
+                <h4 class="font-bold text-yellow-800 text-lg" id="winner-team-name">ทีมส้มตำ</h4>
+                <p class="text-xs text-yellow-700 mt-1">ผู้ชนะเลิศบอร์ดเกมประจำคาบเรียนวิชาวิทยฐานะ</p>
+            </div>
+
+            <button onclick="resetGame(); document.getElementById('victory-modal').classList.add('hidden')" class="w-full bg-emerald-600 text-white font-bold py-3.5 rounded-xl shadow-lg hover:bg-emerald-700 transition-all">
+                กลับเข้าสู่หน้ากระดานและเล่นอีกครั้ง
+            </button>
+        </div>
+    </div>
+
+    <!-- ส่วนท้ายสิทธิพิเศษของผู้ส่งผลงาน (Footer) -->
+    <footer class="no-print bg-[#2d241e] text-center py-4 text-xs text-gray-500 border-t border-gray-800 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row justify-between items-center gap-2">
+            <span>© 2569 สื่อนวัตกรรมส่งวิทยฐานะชำนาญการพิเศษของครูศุภิสรา กาทอง • สงวนลิขสิทธิ์ความรู้เพื่อครูไทย</span>
+            <span class="text-gray-600">ออกแบบระบบอินเตอร์แอคทีฟแบบจำกัดสิทธิ์ใช้งานห้องเรียน</span>
+        </div>
+    </footer>
+
+    <!-- ======================= JAVASCRIPT LOGIC ======================= -->
+    <script>
+        // ข้อมูลบัตรคำศัพท์และความท้าทายภาษาถิ่นสี่ภาคเริ่มต้น (ขยายขีดจำกัดเป็นภาคละ 25 คำ รวม 75 คำ)
+        let dialectWords = [
+            // 15 คำแรกคละภาคเพื่อสอดรับกับเลย์เอาต์ช่องเดินทาง 1-15 บนบอร์ดเกมดั้งเดิม
+            { id: 1, word: 'บ่าขนัด', region: 'north', regionTh: 'ถิ่นเหนือ', meaning: 'สับปะรด', choices: ['ฝรั่ง', 'มะละกอ', 'ขนุน', 'สับปะรด'], category: 'พืชผัก/ผลไม้' },
+            { id: 2, word: 'บักหุ่ง', region: 'isan', regionTh: 'ถิ่นอีสาน', meaning: 'มะละกอ', choices: ['ส้มโอ', 'มะละกอ', 'มะยม', 'ส้มป่อย'], category: 'พืชผัก/ผลไม้' },
+            { id: 3, word: 'แหลง', region: 'south', regionTh: 'ถิ่นใต้', meaning: 'พูด', choices: ['คุย', 'พูด', 'เดิน', 'นอน'], category: 'คำกริยา' },
+            { id: 4, word: 'อู้', region: 'north', regionTh: 'ถิ่นเหนือ', meaning: 'พูด', choices: ['เล่น', 'นอน', 'พูด', 'โกหก'], category: 'คำกริยา' },
+            { id: 5, word: 'แซ่บ', region: 'isan', regionTh: 'ถิ่นอีสาน', meaning: 'อร่อย', choices: ['เปรี้ยว', 'เค็ม', 'อร่อย', 'เผ็ด'], category: 'คำกริยา' },
+            { id: 6, word: 'ลอกอ', region: 'south', regionTh: 'ถิ่นใต้', meaning: 'มะละกอ', choices: ['มะละกอ', 'มะเฟือง', 'กระท้อน', 'มังคุด'], category: 'พืชผัก/ผลไม้' },
+            { id: 7, word: 'บ่าก้วยเต้ด', region: 'north', regionTh: 'ถิ่นเหนือ', meaning: 'มะละกอ', choices: ['น้อยหน่า', 'มะละกอ', 'ฝรั่ง', 'กล้วย'], category: 'พืชผัก/ผลไม้' },
+            { id: 8, word: 'ขี้ตั๋ว', region: 'isan', regionTh: 'ถิ่นอีสาน', meaning: 'โกหก', choices: ['อวดดี', 'ล้อเล่น', 'โกหก', 'ใจร้าย'], category: 'พฤติกรรม' },
+            { id: 9, word: 'หรอย', region: 'south', regionTh: 'ถิ่นใต้', meaning: 'อร่อย', choices: ['มัน', 'เค็ม', 'อร่อย', 'สวย'], category: 'คำกริยา' },
+            { id: 10, word: 'ขี้จุ๊', region: 'north', regionTh: 'ถิ่นเหนือ', meaning: 'โกหก', choices: ['โกหก', 'ขี้แย', 'ใจเสาะ', 'แสนงอน'], category: 'พฤติกรรม' },
+            { id: 11, word: 'บักมี่', region: 'isan', regionTh: 'ถิ่นอีสาน', meaning: 'ขนุน', choices: ['มะยม', 'ขนุน', 'ทุเรียน', 'บะหมี่'], category: 'พืชผัก/ผลไม้' },
+            { id: 12, word: 'หลาด', region: 'south', regionTh: 'ถิ่นใต้', meaning: 'ตลาด', choices: ['ตลาด', 'ประหลาด', 'ขาดหาย', 'ฉลาด'], category: 'สถานที่' },
+            { id: 13, word: 'ปิ๊กบ้าน', region: 'north', regionTh: 'ถิ่นเหนือ', meaning: 'กลับบ้าน', choices: ['ทาสีบ้าน', 'กลับบ้าน', 'ซ่อมแซมบ้าน', 'ขายบ้าน'], category: 'คำกริยา' },
+            { id: 14, word: 'เมือบ้าน', region: 'isan', regionTh: 'ถิ่นอีสาน', meaning: 'กลับบ้าน', choices: ['ล้างบ้าน', 'เฝ้าบ้าน', 'กลับบ้าน', 'ย้ายบ้าน'], category: 'คำกริยา' },
+            { id: 15, word: 'หลบบ้าน', region: 'south', regionTh: 'ถิ่นใต้', meaning: 'กลับบ้าน', choices: ['หลบภัยที่บ้าน', 'ซ่อมหลังคาบ้าน', 'สร้างบ้านใหม่', 'กลับบ้าน'], category: 'คำกริยา' },
+
+            // ถิ่นเหนือ (เพิ่มเติมให้ครบ 25 คำ)
+            { id: 16, word: 'ละอ่อน', region: 'north', regionTh: 'ถิ่นเหนือ', meaning: 'เด็ก', choices: ['ผู้ใหญ่', 'คนแก่', 'เด็ก', 'วัยรุ่น'], category: 'บุคคล' },
+            { id: 17, word: 'บ่าเขือส้ม', region: 'north', regionTh: 'ถิ่นเหนือ', meaning: 'มะเขือเทศ', choices: ['มะเขือยาว', 'มะเขือเทศ', 'มะเขือเปราะ', 'ส้มโอ'], category: 'พืชผัก/ผลไม้' },
+            { id: 18, word: 'กาด', region: 'north', regionTh: 'ถิ่นเหนือ', meaning: 'ตลาด', choices: ['วัด', 'โรงเรียน', 'บ้าน', 'ตลาด'], category: 'สถานที่' },
+            { id: 19, word: 'รถถีบ', region: 'north', regionTh: 'ถิ่นเหนือ', meaning: 'จักรยาน', choices: ['จักรยาน', 'รถยนต์', 'รถไฟ', 'เรือ'], category: 'ของใช้' },
+            { id: 20, word: 'เอ็นดู', region: 'north', regionTh: 'ถิ่นเหนือ', meaning: 'สงสาร', choices: ['โกรธ', 'เกลียด', 'รัก', 'สงสาร'], category: 'ความรู้สึก' },
+            { id: 21, word: 'ผ่อ', region: 'north', regionTh: 'ถิ่นเหนือ', meaning: 'ดู', choices: ['ฟัง', 'ดม', 'ดู', 'ชิม'], category: 'คำกริยา' },
+            { id: 22, word: 'กิ๋น', region: 'north', regionTh: 'ถิ่นเหนือ', meaning: 'กิน', choices: ['ดื่ม', 'กิน', 'นอน', 'เล่น'], category: 'คำกริยา' },
+            { id: 23, word: 'เปิ้น', region: 'north', regionTh: 'ถิ่นเหนือ', meaning: 'ฉัน', choices: ['ฉัน', 'เธอ', 'เขา', 'พวกเรา'], category: 'สรรพนาม' },
+            { id: 24, word: 'ตั๋ว', region: 'north', regionTh: 'ถิ่นเหนือ', meaning: 'เธอ', choices: ['ฉัน', 'เธอ', 'เขา', 'พวกเรา'], category: 'สรรพนาม' },
+            { id: 25, word: 'ตะวา', region: 'north', regionTh: 'ถิ่นเหนือ', meaning: 'เมื่อวาน', choices: ['วันนี้', 'พรุ่งนี้', 'เมื่อวาน', 'มะรืนนี้'], category: 'เวลา' },
+            { id: 26, word: 'บ่าเต้า', region: 'north', regionTh: 'ถิ่นเหนือ', meaning: 'แตงโม', choices: ['แตงกวา', 'ฟักทอง', 'แตงโม', 'เมลอน'], category: 'พืชผัก/ผลไม้' },
+            { id: 27, word: 'บ่าหนุน', region: 'north', regionTh: 'ถิ่นเหนือ', meaning: 'ขนุน', choices: ['ขนุน', 'ทุเรียน', 'จำปาดะ', 'มะยม'], category: 'พืชผัก/ผลไม้' },
+            { id: 28, word: 'ลำ', region: 'north', regionTh: 'ถิ่นเหนือ', meaning: 'อร่อย', choices: ['เผ็ด', 'เค็ม', 'เปรี้ยว', 'อร่อย'], category: 'ความรู้สึก' },
+            { id: 29, word: 'กึ๊ดตึ้ง', region: 'north', regionTh: 'ถิ่นเหนือ', meaning: 'คิดถึง', choices: ['คิดถึง', 'โกรธ', 'ลืม', 'เป็นห่วง'], category: 'ความรู้สึก' },
+            { id: 30, word: 'ยะงาน', region: 'north', regionTh: 'ถิ่นเหนือ', meaning: 'ทำงาน', choices: ['ทำงาน', 'เล่นเกม', 'นอนหลับ', 'กินข้าว'], category: 'คำกริยา' },
+            { id: 31, word: 'จ๊าดนัก', region: 'north', regionTh: 'ถิ่นเหนือ', meaning: 'เยอะมาก', choices: ['น้อยมาก', 'นิดหน่อย', 'ไม่มีเลย', 'เยอะมาก'], category: 'คำวิเศษณ์' },
+            { id: 32, word: 'โขด', region: 'north', regionTh: 'ถิ่นเหนือ', meaning: 'โกรธ', choices: ['โกรธ', 'ดีใจ', 'เศร้า', 'ตื่นเต้น'], category: 'ความรู้สึก' },
+            { id: 33, word: 'ขะใจ๋', region: 'north', regionTh: 'ถิ่นเหนือ', meaning: 'รีบ', choices: ['ช้า', 'รีบ', 'หยุด', 'รอ'], category: 'คำกริยา' },
+            { id: 34, word: 'แลง', region: 'north', regionTh: 'ถิ่นเหนือ', meaning: 'เย็น', choices: ['เช้า', 'เที่ยง', 'บ่าย', 'เย็น'], category: 'เวลา' },
+            { id: 35, word: 'ไค่หลับ', region: 'north', regionTh: 'ถิ่นเหนือ', meaning: 'อยากนอน', choices: ['อยากกิน', 'อยากนอน', 'อยากเที่ยว', 'อยากเล่น'], category: 'คำกริยา' },
+
+            // ถิ่นอีสาน (เพิ่มเติมให้ครบ 25 คำ)
+            { id: 36, word: 'เว้า', region: 'isan', regionTh: 'ถิ่นอีสาน', meaning: 'พูด', choices: ['ฟัง', 'พูด', 'เขียน', 'อ่าน'], category: 'คำกริยา' },
+            { id: 37, word: 'เบิ่ง', region: 'isan', regionTh: 'ถิ่นอีสาน', meaning: 'ดู', choices: ['ฟัง', 'ดู', 'พูด', 'กิน'], category: 'คำกริยา' },
+            { id: 38, word: 'บักนัด', region: 'isan', regionTh: 'ถิ่นอีสาน', meaning: 'สับปะรด', choices: ['ฝรั่ง', 'มะละกอ', 'ขนุน', 'สับปะรด'], category: 'พืชผัก/ผลไม้' },
+            { id: 39, word: 'อีเกิ้ง', region: 'isan', regionTh: 'ถิ่นอีสาน', meaning: 'ดวงจันทร์', choices: ['ดวงอาทิตย์', 'ดวงจันทร์', 'ดวงดาว', 'ก้อนเมฆ'], category: 'ธรรมชาติ' },
+            { id: 40, word: 'ตะเว็น', region: 'isan', regionTh: 'ถิ่นอีสาน', meaning: 'ดวงอาทิตย์', choices: ['ดวงอาทิตย์', 'ดวงจันทร์', 'ก้อนเมฆ', 'สายฝน'], category: 'ธรรมชาติ' },
+            { id: 41, word: 'จังซี่', region: 'isan', regionTh: 'ถิ่นอีสาน', meaning: 'อย่างนี้', choices: ['อย่างนั้น', 'อย่างนี้', 'ทำไม', 'อย่างไร'], category: 'คำวิเศษณ์' },
+            { id: 42, word: 'คึดฮอด', region: 'isan', regionTh: 'ถิ่นอีสาน', meaning: 'คิดถึง', choices: ['คิดถึง', 'เกลียด', 'ลืม', 'โกรธ'], category: 'ความรู้สึก' },
+            { id: 43, word: 'เฮ็ด', region: 'isan', regionTh: 'ถิ่นอีสาน', meaning: 'ทำ', choices: ['ทำ', 'เล่น', 'หยุด', 'มอง'], category: 'คำกริยา' },
+            { id: 44, word: 'งึด', region: 'isan', regionTh: 'ถิ่นอีสาน', meaning: 'แปลกใจ', choices: ['แปลกใจ', 'เฉยๆ', 'ง่วงนอน', 'โกรธ'], category: 'ความรู้สึก' },
+            { id: 45, word: 'แลง', region: 'isan', regionTh: 'ถิ่นอีสาน', meaning: 'ตอนเย็น', choices: ['ตอนเช้า', 'ตอนเที่ยง', 'ตอนเย็น', 'ตอนดึก'], category: 'เวลา' },
+            { id: 46, word: 'ซอย', region: 'isan', regionTh: 'ถิ่นอีสาน', meaning: 'ช่วย', choices: ['ขัดขวาง', 'ช่วย', 'แกล้ง', 'เรียก'], category: 'คำกริยา' },
+            { id: 47, word: 'ย่าง', region: 'isan', regionTh: 'ถิ่นอีสาน', meaning: 'เดิน', choices: ['วิ่ง', 'เดิน', 'กระโดด', 'นั่ง'], category: 'คำกริยา' },
+            { id: 48, word: 'แล่น', region: 'isan', regionTh: 'ถิ่นอีสาน', meaning: 'วิ่ง', choices: ['เดิน', 'นั่ง', 'วิ่ง', 'นอน'], category: 'คำกริยา' },
+            { id: 49, word: 'เมื่อย', region: 'isan', regionTh: 'ถิ่นอีสาน', meaning: 'เหนื่อย', choices: ['สบาย', 'สนุก', 'เหนื่อย', 'เหงา'], category: 'ความรู้สึก' },
+            { id: 50, word: 'ตาฮัก', region: 'isan', regionTh: 'ถิ่นอีสาน', meaning: 'น่ารัก', choices: ['น่ากลัว', 'น่ารัก', 'ขี้เหร่', 'น่าเกลียด'], category: 'คำวิเศษณ์' },
+            { id: 51, word: 'บักแตง', region: 'isan', regionTh: 'ถิ่นอีสาน', meaning: 'แตงโม', choices: ['แตงกวา', 'แตงโม', 'มะระ', 'บวบ'], category: 'พืชผัก/ผลไม้' },
+            { id: 52, word: 'ขี้เดียด', region: 'isan', regionTh: 'ถิ่นอีสาน', meaning: 'รังเกียจ', choices: ['ชื่นชอบ', 'สงสาร', 'รังเกียจ', 'รัก'], category: 'ความรู้สึก' },
+            { id: 53, word: 'ย่าน', region: 'isan', regionTh: 'ถิ่นอีสาน', meaning: 'กลัว', choices: ['กล้า', 'กลัว', 'โกรธ', 'ดีใจ'], category: 'ความรู้สึก' },
+            { id: 54, word: 'โพดโพ', region: 'isan', regionTh: 'ถิ่นอีสาน', meaning: 'เหลือเกิน', choices: ['เหลือเกิน', 'น้อยไป', 'พอดี', 'เงียบสงบ'], category: 'คำวิเศษณ์' },
+            { id: 55, word: 'บักเขือส้ม', region: 'isan', regionTh: 'ถิ่นอีสาน', meaning: 'มะเขือเทศ', choices: ['มะเขือยาว', 'มะเขือเทศ', 'ส้มโอ', 'มะนาว'], category: 'พืชผัก/ผลไม้' },
+
+            // ถิ่นใต้ (เพิ่มเติมให้ครบ 25 คำ)
+            { id: 56, word: 'แล', region: 'south', regionTh: 'ถิ่นใต้', meaning: 'ดู', choices: ['ฟัง', 'พูด', 'ดู', 'ดม'], category: 'คำกริยา' },
+            { id: 57, word: 'ยานัด', region: 'south', regionTh: 'ถิ่นใต้', meaning: 'สับปะรด', choices: ['ขนุน', 'สับปะรด', 'ฝรั่ง', 'แตงโม'], category: 'พืชผัก/ผลไม้' },
+            { id: 58, word: 'ขี้ฮก', region: 'south', regionTh: 'ถิ่นใต้', meaning: 'โกหก', choices: ['พูดจริง', 'โกหก', 'ขี้บ่น', 'ขี้แย'], category: 'พฤติกรรม' },
+            { id: 59, word: 'แต่แรก', region: 'south', regionTh: 'ถิ่นใต้', meaning: 'เมื่อก่อน', choices: ['วันนี้', 'เมื่อก่อน', 'พรุ่งนี้', 'อนาคต'], category: 'เวลา' },
+            { id: 60, word: 'ขี้ฉ้อ', region: 'south', regionTh: 'ถิ่นใต้', meaning: 'โกง', choices: ['ซื่อสัตย์', 'โกง', 'ใจดี', 'ขยัน'], category: 'พฤติกรรม' },
+            { id: 61, word: 'ตอเช้า', region: 'south', regionTh: 'ถิ่นใต้', meaning: 'พรุ่งนี้', choices: ['วันนี้', 'เมื่อวาน', 'พรุ่งนี้', 'มะรืนนี้'], category: 'เวลา' },
+            { id: 62, word: 'หนน', region: 'south', regionTh: 'ถิ่นใต้', meaning: 'ถนน', choices: ['ถนน', 'แม่น้ำ', 'ภูเขา', 'สะพาน'], category: 'สถานที่' },
+            { id: 63, word: 'เกือก', region: 'south', regionTh: 'ถิ่นใต้', meaning: 'รองเท้า', choices: ['เสื้อ', 'กางเกง', 'หมวก', 'รองเท้า'], category: 'ของใช้' },
+            { id: 64, word: 'หวิบ', region: 'south', regionTh: 'ถิ่นใต้', meaning: 'โกรธ', choices: ['โกรธ', 'เศร้า', 'ดีใจ', 'ขำ'], category: 'ความรู้สึก' },
+            { id: 65, word: 'แขบ', region: 'south', regionTh: 'ถิ่นใต้', meaning: 'รีบ', choices: ['ช้า', 'รีบ', 'หยุด', 'นอน'], category: 'คำกริยา' },
+            { id: 66, word: 'ดีปลี', region: 'south', regionTh: 'ถิ่นใต้', meaning: 'พริก', choices: ['พริก', 'มะนาว', 'กระเทียม', 'หอมแดง'], category: 'พืชผัก/ผลไม้' },
+            { id: 67, word: 'น้ำเต้า', region: 'south', regionTh: 'ถิ่นใต้', meaning: 'ฟักทอง', choices: ['น้ำเต้า', 'ฟักทอง', 'มะระ', 'แตงกวา'], category: 'พืชผัก/ผลไม้' },
+            { id: 68, word: 'คง', region: 'south', regionTh: 'ถิ่นใต้', meaning: 'ข้าวโพด', choices: ['ข้าวโพด', 'ข้าวสาร', 'ถั่วลิสง', 'งา'], category: 'พืชผัก/ผลไม้' },
+            { id: 69, word: 'สาด', region: 'south', regionTh: 'ถิ่นใต้', meaning: 'เสื่อ', choices: ['เสื่อ', 'หมอน', 'ผ้าห่ม', 'มุ้ง'], category: 'ของใช้' },
+            { id: 70, word: 'ชมพู่', region: 'south', regionTh: 'ถิ่นใต้', meaning: 'ฝรั่ง', choices: ['ฝรั่ง', 'ชมพู่', 'มะม่วง', 'แอปเปิล'], category: 'พืชผัก/ผลไม้' },
+            { id: 71, word: 'ลูกม่วง', region: 'south', regionTh: 'ถิ่นใต้', meaning: 'มะม่วง', choices: ['มะม่วง', 'ทุเรียน', 'มังคุด', 'กล้วย'], category: 'พืชผัก/ผลไม้' },
+            { id: 72, word: 'เจ็บพุง', region: 'south', regionTh: 'ถิ่นใต้', meaning: 'ปวดท้อง', choices: ['ปวดหัว', 'ปวดฟัน', 'ปวดท้อง', 'ปวดขา'], category: 'คำกริยา' },
+            { id: 73, word: 'หัวครก', region: 'south', regionTh: 'ถิ่นใต้', meaning: 'มะม่วงหิมพานต์', choices: ['ครกหิน', 'มะม่วงหิมพานต์', 'ลูกชิด', 'พริกไทย'], category: 'พืชผัก/ผลไม้' },
+            { id: 74, word: 'เหน็ด', region: 'south', regionTh: 'ถิ่นใต้', meaning: 'เหนื่อย', choices: ['เหนื่อย', 'สดชื่น', 'สนุกสนาน', 'ร่าเริง'], category: 'ความรู้สึก' },
+            { id: 75, word: 'พรก', region: 'south', regionTh: 'ถิ่นใต้', meaning: 'กะลามะพร้าว', choices: ['หม้อ', 'กะลามะพร้าว', 'ถ้วยแก้ว', 'จานกระดาษ'], category: 'ของใช้' }
+        ];
+
+        // สถานะของกระบวนการบอร์ดเกมกลุ่ม (Game State)
+        let teams = [
+            { id: 1, name: 'ทีมแกงโฮะ (ถิ่นเหนือ)', score: 0, position: 0, color: '#5f6d54', icon: '🍃' },
+            { id: 2, name: 'ทีมส้มตำ (ถิ่นอีสาน)', score: 0, position: 0, color: '#b85a38', icon: '🌶️' },
+            { id: 3, name: 'ทีมสะตอ (ถิ่นใต้)', score: 0, position: 0, color: '#3c6b8c', icon: '🥥' },
+            { id: 4, name: 'ทีมต้มยำ (ถิ่นกลาง)', score: 0, position: 0, color: '#d97706', icon: '🍲' }
+        ];
+
+        let currentTeamIndex = 0;
+        let isRolling = false;
+        let activeChallenge = null;
+        let currentAINativeRegion = 'north'; // north, isan, south
+        let generatedAIQuestionsList = []; // เก็บข้อสอบที่สร้างชั่วคราว
+
+        // สลับแสดงแท็บหน้าจอหลัก
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.add('hidden');
+                content.classList.remove('block');
+            });
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+            document.getElementById(`tab-${tabId}`).classList.add('block');
+
+            // เปลี่ยนสีขอบและปุ่มเมนูให้ผู้สอนสังเกตง่าย
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.add('border-transparent', 'text-[#2d241e]');
+                btn.classList.remove('border-[#b85a38]', 'text-[#b85a38]');
+            });
+            
+            // หาปุ่มและระบายสีปุ่มปัจจุบัน
+            const activeBtn = document.getElementById(`btn-${tabId}`);
+            if (activeBtn) {
+                activeBtn.classList.add('border-[#b85a38]', 'text-[#b85a38]');
+                activeBtn.classList.remove('border-transparent', 'text-[#2d241e]');
+            }
+        }
+
+        // จัดการแสดงผลทีมและตัวหมากเดินทางทางหน้าจอ
+        function renderBoard() {
+            // ล้างตัวหมากบนทุกไทล์ (Tile)
+            for (let i = 0; i <= 16; i++) {
+                const holder = document.getElementById(`token-holder-${i}`);
+                if (holder) holder.innerHTML = '';
+            }
+
+            // นำตัวหมากมาแสดงผลตามตำแหน่งปัจจุบันของแต่ละทีม
+            teams.forEach(team => {
+                const holder = document.getElementById(`token-holder-${team.position}`);
+                if (holder) {
+                    const token = document.createElement('span');
+                    token.className = `w-8 h-8 rounded-full flex items-center justify-center text-white font-extrabold text-sm shadow-md animate-bounce`;
+                    token.style.backgroundColor = team.color;
+                    token.title = team.name;
+                    token.innerHTML = team.icon;
+                    holder.appendChild(token);
+                }
+            });
+
+            // อัปเดตคำศัพท์ที่แสดงบนกระดานตามรายการที่มี (ทำให้รองรับคำศัพท์ใหม่ที่ AI สร้างขึ้นได้)
+            for (let i = 1; i <= 15; i++) {
+                const tileTextEl = document.getElementById(`tile-text-${i}`);
+                if (tileTextEl && dialectWords[i - 1]) {
+                    tileTextEl.innerText = dialectWords[i - 1].word;
+                }
+            }
+
+            // อัปเดตป้ายคลังคำศัพท์หลัก
+            const countBadge = document.getElementById('ai-questions-badge');
+            if (countBadge) {
+                countBadge.innerHTML = `<i class="fa-solid fa-circle-check text-purple-600"></i> คลังคำศัพท์ทั้งหมด: ${dialectWords.length} คำ`;
+            }
+
+            // อัปเดตรายชื่อและคะแนนใน Scoreboard ด้านข้าง
+            const scoreboard = document.getElementById('teams-scoreboard');
+            if (scoreboard) {
+                scoreboard.innerHTML = '';
+                teams.forEach((team, idx) => {
+                    const activeBorder = idx === currentTeamIndex ? 'border-4 border-amber-500 bg-amber-50 shadow-md scale-102' : 'border-gray-100 bg-gray-50';
+                    scoreboard.innerHTML += `
+                        <div class="p-3 rounded-xl border flex justify-between items-center transition-all ${activeBorder}">
+                            <div class="flex items-center gap-2">
+                                <span class="w-7 h-7 rounded-full flex items-center justify-center text-white" style="background-color: ${team.color}">${team.icon}</span>
+                                <div>
+                                    <h5 class="font-bold text-sm text-gray-800">${team.name}</h5>
+                                    <p class="text-[10px] text-gray-400">อยู่ช่องเดินที่: ${team.position === 16 ? '🚩 เส้นชัย' : team.position}</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-xl font-black text-[#2d241e]">${team.score}</span>
+                                <span class="text-[9px] block text-gray-400">คะแนน</span>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+
+            // อัปเดตข้อความว่าถึงคิวของทีมใด
+            const activeTeam = teams[currentTeamIndex];
+            const activeBanner = document.getElementById('active-team-banner');
+            if (activeBanner) {
+                activeBanner.innerHTML = `<span class="px-2 py-1 rounded" style="background-color: ${activeTeam.color}20; color: ${activeTeam.color}">${activeTeam.icon} ${activeTeam.name}</span>`;
+            }
+        }
+
+        // ระบบการจำลองและคำนวณการหมุนลูกเต๋าเดินหมาก
+        function rollDice() {
+            if (isRolling) return;
+            isRolling = true;
+            
+            const btn = document.getElementById('btn-roll');
+            const spinIcon = document.getElementById('spin-icon');
+            const diceEl = document.getElementById('dice-element');
+            const resultText = document.getElementById('dice-result-text');
+
+            if (spinIcon) spinIcon.classList.remove('hidden');
+            if (btn) btn.disabled = true;
+
+            const diceIcons = [
+                'fa-dice-one',
+                'fa-dice-two',
+                'fa-dice-three',
+                'fa-dice-four'
+            ];
+
+            let count = 0;
+            const interval = setInterval(() => {
+                const tempNum = Math.floor(Math.random() * 4) + 1;
+                if (diceEl) diceEl.innerHTML = `<i class="fa-solid ${diceIcons[tempNum - 1]} text-[#b85a38]"></i>`;
+                count++;
+                if (count > 8) {
+                    clearInterval(interval);
+                    
+                    const rolledNum = Math.floor(Math.random() * 4) + 1;
+                    if (diceEl) diceEl.innerHTML = `<i class="fa-solid ${diceIcons[rolledNum - 1]} text-[#b85a38] text-5xl"></i>`;
+                    if (resultText) resultText.innerHTML = `หมุนได้แต้ม: <strong class="text-[#b85a38] text-base">${rolledNum} ช่อง</strong>`;
+
+                    setTimeout(() => {
+                        moveTeam(rolledNum);
+                        if (spinIcon) spinIcon.classList.add('hidden');
+                        if (btn) btn.disabled = false;
+                        isRolling = false;
+                    }, 500);
+                }
+            }, 100);
+        }
+
+        // ฟังก์ชันในการขยับตัวหมากไปบนบอร์ดเกม
+        function moveTeam(steps) {
+            let activeTeam = teams[currentTeamIndex];
+            let oldPosition = activeTeam.position;
+            let newPosition = oldPosition + steps;
+
+            if (newPosition >= 16) {
+                newPosition = 16;
+            }
+
+            activeTeam.position = newPosition;
+            renderBoard();
+
+            if (newPosition > 0 && newPosition < 16) {
+                setTimeout(() => {
+                    triggerChallenge(newPosition, activeTeam);
+                }, 600);
+            } else if (newPosition === 16) {
+                setTimeout(() => {
+                    showVictory(activeTeam);
+                }, 600);
+            } else {
+                nextTurn();
+            }
+        }
+
+        // นำเสนอโจทย์คำถามภาษาถิ่นแบบสะสมคะแนน
+        function triggerChallenge(position, team) {
+            const challengeIndex = (position - 1) % dialectWords.length;
+            activeChallenge = dialectWords[challengeIndex];
+
+            const regTag = document.getElementById('modal-region-tag');
+            if (regTag) {
+                regTag.innerText = activeChallenge.regionTh;
+                if (activeChallenge.region === 'north') {
+                    regTag.className = 'bg-[#5f6d54] text-white text-xs px-3 py-1 rounded-full font-bold';
+                } else if (activeChallenge.region === 'isan') {
+                    regTag.className = 'bg-[#b85a38] text-white text-xs px-3 py-1 rounded-full font-bold';
+                } else {
+                    regTag.className = 'bg-[#3c6b8c] text-white text-xs px-3 py-1 rounded-full font-bold';
+                }
+            }
+
+            const modalWordTitle = document.getElementById('modal-word-title');
+            if (modalWordTitle) modalWordTitle.innerText = activeChallenge.word;
+            
+            const teamTurnLabel = document.getElementById('modal-team-turn-label');
+            if (teamTurnLabel) teamTurnLabel.innerHTML = `รอบของ: <strong style="color: ${team.color}">${team.icon} ${team.name}</strong>`;
+
+            const speakBtn = document.getElementById('modal-speak-btn');
+            if (speakBtn) {
+                let voiceName = 'Leda'; // default North
+                let speakPrefix = 'คำเมืองภาคเหนืออู้ว่า: ';
+                if (activeChallenge.region === 'isan') {
+                    voiceName = 'Puck';
+                    speakPrefix = 'คำถิ่นอีสานเว้าว่า: ';
+                } else if (activeChallenge.region === 'south') {
+                    voiceName = 'Fenrir';
+                    speakPrefix = 'คำใต้แหลงว่า: ';
+                }
+                speakBtn.onclick = () => {
+                    playTTS(speakPrefix + activeChallenge.word, voiceName);
+                };
+            }
+
+            const choicesBox = document.getElementById('choices-container');
+            if (choicesBox) {
+                choicesBox.innerHTML = '';
+                activeChallenge.choices.forEach((choice, index) => {
+                    const choiceLetters = ['ก.', 'ข.', 'ค.', 'ง.'];
+                    choicesBox.innerHTML += `
+                        <button onclick="submitAnswer('${choice}')" class="choice-btn w-full text-left bg-gray-50 border-2 border-gray-100 hover:border-[#ebdcb9] hover:bg-amber-50 p-4 rounded-xl flex items-center justify-between font-bold text-[#2d241e] transition-all">
+                            <span>${choiceLetters[index]} ${choice}</span>
+                            <i class="fa-regular fa-circle text-gray-300"></i>
+                        </button>
+                    `;
+                });
+            }
+
+            const challengeModal = document.getElementById('challenge-modal');
+            if (challengeModal) challengeModal.classList.remove('hidden');
+        }
+
+        // ตรวจสอบและให้เฉลยแก่ทีมผู้เล่นหน้าจอใหญ่
+        function submitAnswer(selectedAnswer) {
+            const isCorrect = selectedAnswer === activeChallenge.meaning;
+            const buttons = document.querySelectorAll('.choice-btn');
+            
+            buttons.forEach(btn => btn.onclick = null);
+
+            buttons.forEach(btn => {
+                const text = btn.innerText.substring(3).trim();
+                if (text === activeChallenge.meaning) {
+                    btn.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-800');
+                    btn.innerHTML += '<i class="fa-solid fa-circle-check text-emerald-600 text-lg"></i>';
+                } else if (text === selectedAnswer && !isCorrect) {
+                    btn.classList.add('bg-red-100', 'border-red-500', 'text-red-800');
+                    btn.innerHTML += '<i class="fa-solid fa-circle-xmark text-red-600 text-lg"></i>';
+                }
+            });
+
+            if (isCorrect) {
+                teams[currentTeamIndex].score += 10;
+            }
+
+            setTimeout(() => {
+                const challengeModal = document.getElementById('challenge-modal');
+                if (challengeModal) challengeModal.classList.add('hidden');
+                nextTurn();
+            }, 2500);
+        }
+
+        function nextTurn() {
+            currentTeamIndex = (currentTeamIndex + 1) % teams.length;
+            renderBoard();
+        }
+
+        function showVictory(team) {
+            const winnerName = document.getElementById('winner-team-name');
+            if (winnerName) {
+                winnerName.innerText = `${team.icon} ${team.name}`;
+                winnerName.style.color = team.color;
+            }
+            const victoryModal = document.getElementById('victory-modal');
+            if (victoryModal) victoryModal.classList.remove('hidden');
+            
+            const gameStatus = document.getElementById('game-status');
+            if (gameStatus) {
+                gameStatus.innerText = 'จบการแข่งขัน!';
+                gameStatus.className = 'bg-yellow-100 text-yellow-800 text-xs px-3 py-1 rounded-full font-bold';
+            }
+        }
+
+        function resetGame() {
+            teams = [
+                { id: 1, name: 'ทีมแกงโฮะ (ถิ่นเหนือ)', score: 0, position: 0, color: '#5f6d54', icon: '🍃' },
+                { id: 2, name: 'ทีมส้มตำ (ถิ่นอีสาน)', score: 0, position: 0, color: '#b85a38', icon: '🌶️' },
+                { id: 3, name: 'ทีมสะตอ (ถิ่นใต้)', score: 0, position: 0, color: '#3c6b8c', icon: '🥥' },
+                { id: 4, name: 'ทีมต้มยำ (ถิ่นกลาง)', score: 0, position: 0, color: '#d97706', icon: '🍲' }
+            ];
+            currentTeamIndex = 0;
+            const gameStatus = document.getElementById('game-status');
+            if (gameStatus) {
+                gameStatus.innerText = 'กำลังเล่น';
+                gameStatus.className = 'bg-emerald-100 text-emerald-800 text-xs px-3 py-1 rounded-full font-bold';
+            }
+            const diceResult = document.getElementById('dice-result-text');
+            if (diceResult) diceResult.innerHTML = 'คลิก "หมุนลูกเต๋า" ด้านล่างเพื่อเดินหมาก (1-4 ช่อง)';
+            renderBoard();
+        }
+
+        function filterCards(region) {
+            document.querySelectorAll('.card-filter-btn').forEach(btn => {
+                btn.classList.add('bg-gray-200', 'text-gray-800');
+                btn.classList.remove('bg-[#b85a38]', 'bg-[#5f6d54]', 'bg-[#3c6b8c]', 'text-white');
+            });
+
+            const eventBtn = event.target;
+            if (region === 'all') eventBtn.classList.add('bg-[#b85a38]', 'text-white');
+            else if (region === 'north') eventBtn.classList.add('bg-[#5f6d54]', 'text-white');
+            else if (region === 'isan') eventBtn.classList.add('bg-[#b85a38]', 'text-white');
+            else if (region === 'south') eventBtn.classList.add('bg-[#3c6b8c]', 'text-white');
+
+            renderCards(region);
+        }
+
+        function renderCards(filterRegion = 'all') {
+            const container = document.getElementById('flashcards-container');
+            if (!container) return;
+            container.innerHTML = '';
+
+            const filtered = filterRegion === 'all' ? dialectWords : dialectWords.filter(w => w.region === filterRegion);
+
+            filtered.forEach(card => {
+                let borderTheme = '#b85a38';
+                let tagColor = 'bg-amber-600';
+                let voiceName = 'Puck'; // Isan Default
+                let prefix = 'ถิ่นอีสานเว้าว่า: ';
+
+                if (card.region === 'north') {
+                    borderTheme = '#5f6d54';
+                    tagColor = 'bg-[#5f6d54]';
+                    voiceName = 'Leda';
+                    prefix = 'คำเมืองเหนืออู้ว่า: ';
+                } else if (card.region === 'south') {
+                    borderTheme = '#3c6b8c';
+                    tagColor = 'bg-[#3c6b8c]';
+                    voiceName = 'Fenrir';
+                    prefix = 'คนใต้แหลงว่า: ';
+                }
+
+                container.innerHTML += `
+                    <div class="flip-card w-full h-[180px]">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front bg-white border-2 border-[${borderTheme}] shadow-md flex flex-col justify-between p-4 cursor-pointer hover:shadow-lg transition-all" onclick="this.closest('.flip-card').classList.toggle('flipped')">
+                                <span class="${tagColor} text-white text-[10px] self-start px-2 py-0.5 rounded-full font-bold">${card.regionTh}</span>
+                                <h4 class="text-3xl font-extrabold text-gray-800 text-center flex-grow flex items-center justify-center" style="color: ${borderTheme}">${card.word}</h4>
+                                <div class="flex justify-between items-center w-full mt-auto">
+                                    <button onclick="event.stopPropagation(); playTTS('${prefix + card.word}', '${voiceName}')" class="bg-gray-100 hover:bg-gray-200 text-gray-700 text-[10px] px-2 py-1 rounded flex items-center gap-1 transition-all">
+                                        <i class="fa-solid fa-volume-high"></i> ฟังเสียง
+                                    </button>
+                                    <span class="text-[10px] text-gray-400"><i class="fa-solid fa-rotate"></i> แปลความหมาย</span>
+                                </div>
+                            </div>
+                            <div class="flip-card-back bg-amber-50 border-2 border-[${borderTheme}] flex flex-col justify-center items-center p-4 cursor-pointer" onclick="this.closest('.flip-card').classList.toggle('flipped')">
+                                <span class="text-xs text-gray-400 mb-1">แปลความหมายคือ</span>
+                                <h4 class="text-2xl font-extrabold text-emerald-800">${card.meaning}</h4>
+                                <p class="text-[10px] text-gray-400 mt-2">หมวดหมู่: ${card.category}</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // ======================= GEMINI API INTEGRATION =======================
+        async function callGemini(payload) {
+            const apiKey = ""; // API Key ว่างไว้เพื่อให้ระบบ iFrame ของ Canvas ประมวลผลให้อัตโนมัติ
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+            
+            let delay = 1000;
+            // ทดลองส่งด้วยระบบ Exponential Backoff ป้องกันปัญหา Network Throttling
+            for (let i = 0; i < 4; i++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    
+                    const data = await response.json();
+                    if (data.error) {
+                        throw new Error(data.error.message || "Unknown API Error");
+                    }
+                    return data;
+                } catch (error) {
+                    if (i === 3) throw error;
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    delay *= 2;
+                }
+            }
+        }
+
+        function base64ToArrayBuffer(base64) {
+            const binaryString = window.atob(base64);
+            const len = binaryString.length;
+            const bytes = new Uint8Array(len);
+            for (let i = 0; i < len; i++) {
+                bytes[i] = binaryString.charCodeAt(i);
+            }
+            return bytes.buffer;
+        }
+
+        function pcmToWav(pcm16Array, sampleRate) {
+            const buffer = new ArrayBuffer(44 + pcm16Array.length * 2);
+            const view = new DataView(buffer);
+
+            // "RIFF"
+            view.setUint32(0, 0x46464952, true);
+            // file length - 8
+            view.setUint32(4, 36 + pcm16Array.length * 2, true);
+            // "WAVE"
+            view.setUint32(8, 0x45564157, true);
+            // "fmt " chunk
+            view.setUint32(12, 0x20746d66, true);
+            // chunk length (16)
+            view.setUint32(16, 16, true);
+            // sample format (1 is PCM)
+            view.setUint16(20, 1, true);
+            // channel count (1)
+            view.setUint16(22, 1, true);
+            // sample rate
+            view.setUint32(24, sampleRate, true);
+            // byte rate (sampleRate * 1 channel * 16 bits / 8)
+            view.setUint32(28, sampleRate * 2, true);
+            // block align (1 channel * 16 bits / 8 = 2 bytes)
+            view.setUint16(32, 2, true);
+            // bits per sample (16)
+            view.setUint16(34, 16, true);
+            // "data" chunk
+            view.setUint32(36, 0x61746164, true);
+            // chunk length
+            view.setUint32(40, pcm16Array.length * 2, true);
+
+            // ขยายระดับแอมพลิจูดเสียง (Volume Gain 2.5 เท่า) แบบป้องกันการบิดเบือนสัญญาณ
+            const volumeGain = 2.5;
+            for (let i = 0; i < pcm16Array.length; i++) {
+                let amplifiedSample = pcm16Array[i] * volumeGain;
+                // ป้องกันสัญญาณล้น (Clipping Guard)
+                if (amplifiedSample > 32767) amplifiedSample = 32767;
+                else if (amplifiedSample < -32768) amplifiedSample = -32768;
+                
+                view.setInt16(44 + i * 2, amplifiedSample, true);
+            }
+
+            return new Blob([buffer], { type: 'audio/wav' });
+        }
+
+        // ระบบออกเสียงสำรองบนอุปกรณ์เมื่อ API ไม่คืนรูปเสียง
+        function speakFallback(text, voiceName) {
+            if (!('speechSynthesis' in window)) {
+                console.error("เบราว์เซอร์ไม่รองรับ SpeechSynthesis");
+                return;
+            }
+            try {
+                // ยกเลิกเสียงเดิมที่ค้างอยู่ทั้งหมด
+                window.speechSynthesis.cancel();
+                
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'th-TH'; // กำหนดเป็นภาษาไทยดั้งเดิม
+                
+                // ปรับระดับความเร็วและโทนเสียงให้เลียนแบบลักษณะตัวละครของภาคต่าง ๆ
+                if (voiceName === 'Leda') { // เหนือ (เนิบนาบ อ่อนโยน)
+                    utterance.rate = 0.85;
+                    utterance.pitch = 1.1;
+                } else if (voiceName === 'Puck') { // อีสาน (ตื่นเต้น มีพลัง)
+                    utterance.rate = 1.05;
+                    utterance.pitch = 1.0;
+                } else if (voiceName === 'Fenrir') { // ใต้ (รวดเร็ว ชัดเจน)
+                    utterance.rate = 1.18;
+                    utterance.pitch = 0.95;
+                }
+                
+                window.speechSynthesis.speak(utterance);
+            } catch (err) {
+                console.error("เสียงสำรองล้มเหลว:", err);
+            }
+        }
+
+        async function playTTS(text, voiceName = "Leda") {
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
+            
+            // ปลุกแอนิเมชันหรือเปลี่ยนสไตล์ปุ่มเพื่อให้รู้ว่าโหลดอยู่
+            const notification = document.createElement('div');
+            notification.className = "no-print fixed bottom-4 right-4 bg-[#2d241e] text-[#ebdcb9] px-4 py-3 rounded-xl shadow-lg flex items-center gap-2 text-xs font-semibold z-50 animate-bounce";
+            notification.innerHTML = `<i class="fa-solid fa-microphone-lines animate-pulse text-[#b85a38]"></i> AI กำลังอู้/เว้า/แหลง...`;
+            document.body.appendChild(notification);
+
+            const payload = {
+                contents: [{
+                    parts: [{ text: text }]
+                }],
+                generationConfig: {
+                    responseModalities: ["AUDIO"],
+                    speechConfig: {
+                        voiceConfig: {
+                            prebuiltVoiceConfig: { voiceName: voiceName }
+                        }
+                    }
+                },
+                model: "gemini-2.5-flash-preview-tts"
+            };
+
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                
+                const result = await response.json();
+                if (result.error) {
+                    throw new Error(result.error.message || "TTS Request Failed");
+                }
+                
+                const parts = result?.candidates?.[0]?.content?.parts || [];
+                let audioData = null;
+                let mimeType = null;
+                
+                // ค้นหาพาร์ทที่มีข้อมูล inlineData หรือ inline_data สำหรับเล่นเสียงอย่างปลอดภัย
+                for (const part of parts) {
+                    const inlineData = part?.inlineData || part?.inline_data;
+                    if (inlineData?.data) {
+                        audioData = inlineData.data;
+                        mimeType = inlineData.mimeType || inlineData.mime_type;
+                        break;
+                    }
+                }
+
+                if (audioData && mimeType && mimeType.startsWith("audio/")) {
+                    const sampleRateMatch = mimeType.match(/rate=(\d+)/);
+                    const sampleRate = sampleRateMatch ? parseInt(sampleRateMatch[1], 10) : 24000;
+                    const pcmData = base64ToArrayBuffer(audioData);
+                    
+                    // ป้องกัน RangeError ด้วยการปัดเศษความยาวให้หารด้วย 2 ลงตัวพอดีเสมอ
+                    const numSamples = Math.floor(pcmData.byteLength / 2);
+                    const pcm16 = new Int16Array(pcmData, 0, numSamples);
+                    
+                    const wavBlob = pcmToWav(pcm16, sampleRate);
+                    const audioUrl = URL.createObjectURL(wavBlob);
+                    const audio = new Audio(audioUrl);
+                    audio.volume = 1.0; // มั่นใจว่าระดับเครื่องเล่นถูกตั้งเป็น 100%
+                    
+                    try {
+                        await audio.play();
+                    } catch (playErr) {
+                        console.warn("Audio playback was blocked by browser's autoplay policy:", playErr);
+                        // แสดงข้อความแนะนำช่วยเหลือเมื่อเจอนโยบายบล็อกเสียง
+                        const alertBox = document.createElement('div');
+                        alertBox.className = "no-print fixed bottom-16 right-4 bg-amber-600 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2 text-xs font-bold z-50 animate-pulse";
+                        alertBox.innerHTML = `<i class="fa-solid fa-circle-info text-base"></i> กรุณาคลิกสัมผัสส่วนใดก็ได้บนหน้าจอก่อน 1 ครั้ง เพื่ออนุญาตให้ระบบเล่นเสียง`;
+                        document.body.appendChild(alertBox);
+                        setTimeout(() => alertBox.remove(), 4000);
+                    }
+                } else {
+                    console.warn("No valid audio parts returned. Falling back to Browser TTS...");
+                    speakFallback(text, voiceName);
+                }
+            } catch (err) {
+                console.error("TTS play failure:", err);
+                console.warn("Falling back to Browser TTS due to error...");
+                speakFallback(text, voiceName);
+            } finally {
+                setTimeout(() => notification.remove(), 2000);
+            }
+        }
+
+        // การสลับเลือกตัวละคร AI เพื่อตอบสนองบริบทภูมิภาคที่แตกต่างกัน
+        function selectAINative(region) {
+            currentAINativeRegion = region;
+            
+            // ปรับแต่งความสวยงามของปุ่มตัวเลือก
+            document.querySelectorAll('.ai-char-btn').forEach(btn => {
+                btn.className = "ai-char-btn p-3 rounded-xl border border-gray-200 flex flex-col items-center text-center transition-all hover:bg-gray-50";
+            });
+            
+            const activeBtn = document.getElementById(`ai-char-${region}`);
+            if (activeBtn) {
+                activeBtn.className = "ai-char-btn p-3 rounded-xl border-2 border-amber-500 bg-amber-50 flex flex-col items-center text-center transition-all";
+            }
+
+            // เพิ่มข้อความต้อนรับของตัวละครใหม่ในกล่องประวัติ
+            const chatBox = document.getElementById('ai-chat-history');
+            if (region === 'north') {
+                chatBox.innerHTML += `
+                    <div class="flex items-start gap-2.5">
+                        <div class="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center text-base">👵</div>
+                        <div class="bg-white border p-3 rounded-r-xl rounded-bl-xl text-sm shadow-sm max-w-[85%]">
+                            <p class="font-bold text-xs text-[#5f6d54] mb-0.5">ป้าบัวเงิน (ถิ่นเหนือ)</p>
+                            สวัสดีเจ้า ป้าสลับมาสอนกำเมืองละเน้อ มีประโยคหรือของกิ๋นอันใดตี้อยากจะฮู้ บอกป้ามาได้เลยเน้อเจ้า
+                            <button onclick="playTTS('สวัสดีเจ้า ป้าสลับมาสอนกำเมืองละเน้อ มีประโยคหรือของกิ๋นอันใดตี้อยากจะฮู้ บอกป้ามาได้เลยเน้อเจ้า', 'Leda')" class="mt-2 block bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-[10px] px-2 py-1 rounded border border-emerald-200 transition-all font-bold">
+                                <i class="fa-solid fa-volume-high"></i> ฟังเสียงอู้คำเมือง
+                            </button>
+                        </div>
+                    </div>
+                `;
+            } else if (region === 'isan') {
+                chatBox.innerHTML += `
+                    <div class="flex items-start gap-2.5">
+                        <div class="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center text-base">👴</div>
+                        <div class="bg-white border p-3 rounded-r-xl rounded-bl-xl text-sm shadow-sm max-w-[85%]">
+                            <p class="font-bold text-xs text-[#b85a38] mb-0.5">พ่อใหญ่เคน (ถิ่นอีสาน)</p>
+                            โอ้โฮ้! สบายดีบ้อหล่า พ่อใหญ่เคนมาแล้วเด้อ อยากเว้าภาษาอีสานคำใด หรืออยากฮู้หมวดส้มตำบักหุ่ง ถามพ่อใหญ่มาโลด! ม่วนซื่นแน่นอน!
+                            <button onclick="playTTS('สบายดีบ้อหล่า พ่อใหญ่เคนมาแล้วเด้อ อยากเว้าภาษาอีสานคำใด หรืออยากฮู้หมวดส้มตำบักหุ่ง ถามพ่อใหญ่มาโลด! ม่วนซื่นแน่นอน!', 'Puck')" class="mt-2 block bg-amber-50 text-amber-800 hover:bg-amber-100 text-[10px] px-2 py-1 rounded border border-amber-200 transition-all font-bold">
+                                <i class="fa-solid fa-volume-high"></i> ฟังเสียงเว้าอีสาน
+                            </button>
+                        </div>
+                    </div>
+                `;
+            } else {
+                chatBox.innerHTML += `
+                    <div class="flex items-start gap-2.5">
+                        <div class="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center text-base">🧔</div>
+                        <div class="bg-white border p-3 rounded-r-xl rounded-bl-xl text-sm shadow-sm max-w-[85%]">
+                            <p class="font-bold text-xs text-[#3c6b8c] mb-0.5">พี่หลวงไข่ (ใต้)</p>
+                            หวัดดีครับน้องบ่าวสาวเห้อ พี่หลวงไข่แหลงใต้มาแล้วครับ มีไหร่ขัดข้อง แหลงใต้คำไหนไม่ได้ หรืออยากรู้อาหารปักษ์ใต้ ทักมาได้เลย ตอเช้าค่อยหรอยกัน!
+                            <button onclick="playTTS('หวัดดีครับน้องบ่าวสาวเห้อ พี่หลวงไข่แหลงใต้มาแล้วครับ มีไหร่ขัดข้อง แหลงใต้คำไหนไม่ได้ หรืออยากรู้อาหารปักษ์ใต้ ทักมาได้เลย ตอเช้าค่อยหรอยกัน!', 'Fenrir')" class="mt-2 block bg-blue-50 text-blue-800 hover:bg-blue-100 text-[10px] px-2 py-1 rounded border border-blue-200 transition-all font-bold">
+                                <i class="fa-solid fa-volume-high"></i> ฟังเสียงแหลงใต้
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        // ประมวลผลและส่งประโยคเพื่อแปลภาษาถิ่น
+        async function sendChatMessage() {
+            const inputEl = document.getElementById('ai-chat-input');
+            const chatText = inputEl.value.trim();
+            if (!chatText) return;
+
+            const sendBtn = document.getElementById('btn-send-chat');
+            sendBtn.disabled = true;
+            sendBtn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i> แปลงคำศัพท์...`;
+
+            // เพิ่มแชทฝ่ายผู้ใช้งาน (ครู/นักเรียน)
+            const chatBox = document.getElementById('ai-chat-history');
+            chatBox.innerHTML += `
+                <div class="flex items-start gap-2.5 justify-end">
+                    <div class="bg-amber-100 p-3 rounded-l-xl rounded-br-xl text-sm shadow-sm max-w-[85%] text-[#2d241e]">
+                        <p class="font-bold text-xs text-right text-gray-500 mb-0.5">ผู้เรียนชั้น ป.5 (กลาง)</p>
+                        ${chatText}
+                    </div>
+                    <div class="w-8 h-8 rounded-full bg-[#b85a38] text-white flex items-center justify-center text-xs font-bold">ป.5</div>
+                </div>
+            `;
+            chatBox.scrollTop = chatBox.scrollHeight;
+            inputEl.value = '';
+
+            // กำหนด Persona ของระบบตามภาคที่เลือก
+            let targetRegionTh = "ภาคเหนือ";
+            let personaPrompt = "คุณคือ 'ป้าบัวเงิน' หญิงชราใจดีชาวเหนือ พูดภาษาเหนือ (คำเมือง) อ่อนหวาน สุภาพ มีคำลงท้ายว่า 'เจ้า'";
+            let charIcon = "👵";
+            let charName = "ป้าบัวเงิน (ถิ่นเหนือ)";
+            let charColor = "#5f6d54";
+            let voiceName = "Leda";
+
+            if (currentAINativeRegion === 'isan') {
+                targetRegionTh = "ภาคตะวันออกเฉียงเหนือ (อีสาน)";
+                personaPrompt = "คุณคือ 'พ่อใหญ่เคน' ชายสูงอายุชาวอีสาน สนุกสนาน ตลก เป็นกันเอง พูดภาษาอีสานแท้ มีคำลงท้ายว่า 'เด้อหล่า' หรือ 'เด้อ'";
+                charIcon = "👴";
+                charName = "พ่อใหญ่เคน (ถิ่นอีสาน)";
+                charColor = "#b85a38";
+                voiceName = "Puck";
+            } else if (currentAINativeRegion === 'south') {
+                targetRegionTh = "ภาคใต้";
+                personaPrompt = "คุณคือ 'พี่หลวงไข่' ชายหนุ่มชาวใต้ พูดจาเสียงดัง ฟังชัด รวดเร็ว แหลงใต้ มีคำลงท้ายสะท้อนท้องถิ่น เช่น 'เห้อ', 'ครับหลวง'";
+                charIcon = "🧔";
+                charName = "พี่หลวงไข่ (ถิ่นใต้)";
+                charColor = "#3c6b8c";
+                voiceName = "Fenrir";
+            }
+
+            const promptText = `
+                ${personaPrompt}
+                จงแปลประโยคภาษาไทยมาตรฐานต่อไปนี้ให้เป็นภาษาถิ่น ${targetRegionTh} ของคุณอย่างเป็นธรรมชาติที่สุด
+                ประโยคภาษาไทยมาตรฐาน: "${chatText}"
+
+                กรุณาตอบกลับในรูปแบบข้อความที่เป็นกันเองและมีชีวิตชีวา โดยระบุองค์ประกอบ 3 ส่วนดังนี้:
+                1. ประโยคที่แปลเสร็จแล้ว (เน้นเป็นตัวหนาชัดเจน)
+                2. คำอ่านคำเด่นในภาษาถิ่นนั้นๆ
+                3. คำอธิบายความหมายสั้นๆ หรือบริบทการใช้เพื่อให้เด็ก ป.5 เข้าใจง่ายและประทับใจ
+            `;
+
+            try {
+                const response = await callGemini({
+                    contents: [{ parts: [{ text: promptText }] }],
+                    systemInstruction: {
+                        parts: [{ text: "คุณคือปราชญ์ชาวบ้านผู้เชี่ยวชาญภาษาถิ่น ภารกิจหลักคือแปลคำศัพท์และสอนเด็กๆ ชั้นประถมศึกษาปีที่ 5 ด้วยความอบอุ่น เป็นมิตร และใช้ภาษาที่เข้าใจง่าย" }]
+                    }
+                });
+
+                const replyText = response.candidates?.[0]?.content?.parts?.[0]?.text || "ขออภัยเน้อเจ้า ป้าสับสนนิดหน่อย ลองถามป้าใหม่อีกรอบได้ก่อ?";
+                
+                const replyId = 'reply-' + Date.now();
+                chatBox.innerHTML += `
+                    <div class="flex items-start gap-2.5" id="${replyId}">
+                        <div class="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center text-base">${charIcon}</div>
+                        <div class="bg-white border p-3 rounded-r-xl rounded-bl-xl text-sm shadow-sm max-w-[85%]">
+                            <p class="font-bold text-xs mb-1" style="color: ${charColor}">${charName}</p>
+                            <div class="prose prose-sm text-gray-700 leading-relaxed whitespace-pre-line text-content">${replyText}</div>
+                            <button class="mt-3 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-[10px] px-2.5 py-1.5 rounded-lg border border-emerald-200 transition-all font-bold flex items-center gap-1 inline-speak-btn">
+                                <i class="fa-solid fa-volume-high"></i> ออกเสียงประโยคแปลด้วย AI
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                // ค้นหาข้อความเฉพาะที่เป็นตัวหนาเพื่อนำไปอ่านออกเสียงผ่าน TTS
+                setTimeout(() => {
+                    const block = document.getElementById(replyId);
+                    if (block) {
+                        const boldTextElement = block.querySelector('.text-content strong') || block.querySelector('.text-content');
+                        const speakBtn = block.querySelector('.inline-speak-btn');
+                        if (speakBtn && boldTextElement) {
+                            const cleanText = boldTextElement.innerText.replace(/[*#]/g, '').trim();
+                            speakBtn.onclick = () => {
+                                playTTS(cleanText, voiceName);
+                            };
+                        }
+                    }
+                }, 100);
+
+            } catch (error) {
+                console.error(error);
+                chatBox.innerHTML += `
+                    <div class="flex items-start gap-2.5">
+                        <div class="w-8 h-8 rounded-full bg-red-100 flex items-center justify-center text-base">⚠️</div>
+                        <div class="bg-white border border-red-200 p-3 rounded-r-xl rounded-bl-xl text-sm shadow-sm text-red-800 max-w-[85%]">
+                            เกิดข้อผิดพลาดในการเชื่อมต่อกับปัญญาประดิษฐ์ กรุณาตรวจสอบอินเทอร์เน็ตหรือลองอีกครั้งภายหลังครับ
+                        </div>
+                    </div>
+                `;
+            } finally {
+                sendBtn.disabled = false;
+                sendBtn.innerHTML = `<i class="fa-solid fa-paper-plane"></i> แปลด้วย AI`;
+                chatBox.scrollTop = chatBox.scrollHeight;
+            }
+        }
+
+        // ระบบเรียก Gemini เพื่อสุ่มสร้างด่านข้อสอบใหม่แบบ Structured JSON
+        async function generateAIQuestions() {
+            const category = document.getElementById('ai-category-select').value;
+            const level = document.getElementById('ai-level-select').value;
+            const genBtn = document.getElementById('btn-generate-questions');
+            const genIcon = document.getElementById('ai-gen-icon');
+
+            genBtn.disabled = true;
+            genIcon.className = "fa-solid fa-circle-notch animate-spin";
+
+            const promptText = `
+                จงสร้างคำถามสำหรับสุ่มทายความหมายภาษาถิ่นของนักเรียนประถมศึกษาปีที่ 5 จำนวน 5 ข้อใหม่ทั้งหมดไม่ซ้ำเดิม
+                โดยให้อยู่ในหมวดหมู่: ${category} ระดับความยาก: ${level}
+                คำศัพท์ที่เลือกมาต้องคละกันระหว่างภาษาถิ่นเหนือ ภาษาถิ่นอีสาน และภาษาถิ่นใต้ 
+                โดยแต่ละข้อต้องมี 4 ตัวเลือก และมีเฉลยเป็นภาษาไทยมาตรฐานที่ถูกต้องชัดเจนสมจริง
+            `;
+
+            const payload = {
+                contents: [{ parts: [{ text: promptText }] }],
+                systemInstruction: {
+                    parts: [{ text: "คุณคือผู้เชี่ยวชาญการออกข้อสอบภาษาไทยระดับประถม 5 หน้าที่ของคุณคือออกคำถามในรูปแบบ JSON เพื่อจำแนกและเปรียบเทียบคำถิ่นอย่างถูกต้องตามหลักสูตร" }]
+                },
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "ARRAY",
+                        items: {
+                            type: "OBJECT",
+                            properties: {
+                                word: { type: "STRING", description: "คำภาษาถิ่นที่เป็นเป้าหมาย เช่น บ่ากล้วยเต้ด" },
+                                region: { type: "STRING", description: "ชนิดถิ่น ได้แก่ north, isan, หรือ south" },
+                                regionTh: { type: "STRING", description: "ภาษาถิ่นเขียนภาษาไทย ได้แก่ ถิ่นเหนือ, ถิ่นอีสาน, หรือ ถิ่นใต้" },
+                                meaning: { type: "STRING", description: "คำแปลที่เป็นคำตอบที่ถูกต้อง เช่น มะละกอ" },
+                                choices: {
+                                    type: "ARRAY",
+                                    items: { type: "STRING" },
+                                    description: "ตัวเลือก 4 ตัวเลือกโดยหนึ่งในนั้นต้องเป็นคำตอบที่ถูกต้อง และตัวลวงอื่น ๆ มีความกลมกลืน"
+                                },
+                                category: { type: "STRING", description: "หมวดหมู่คำศัพท์" }
+                            },
+                            required: ["word", "region", "regionTh", "meaning", "choices", "category"]
+                        }
+                    }
+                }
+            };
+
+            try {
+                const response = await callGemini(payload);
+                const rawJson = response.candidates?.[0]?.content?.parts?.[0]?.text;
+                generatedAIQuestionsList = JSON.parse(rawJson);
+
+                // แสดงแผงพรีวิวให้คุณครูตัดสินใจเลือกนำเข้าระบบ
+                const previewList = document.getElementById('ai-preview-list');
+                previewList.innerHTML = '';
+                
+                generatedAIQuestionsList.forEach((q, i) => {
+                    previewList.innerHTML += `
+                        <div class="p-2.5 bg-slate-50 border rounded-lg flex justify-between items-center">
+                            <div>
+                                <span class="font-bold text-[#b85a38] text-sm">${q.word}</span> 
+                                <span class="text-[10px] text-gray-500 bg-gray-200 px-1.5 py-0.5 rounded ml-1">${q.regionTh}</span>
+                            </div>
+                            <div class="text-right text-emerald-800 font-bold">
+                                เฉลย: ${q.meaning}
+                            </div>
+                        </div>
+                    `;
+                });
+
+                document.getElementById('ai-result-panel').classList.remove('hidden');
+
+            } catch (error) {
+                console.error(error);
+                alert("การเชื่อมต่อ AI เกิดความขัดข้อง กรุณาลองใหม่อีกครั้งครับ");
+            } finally {
+                genBtn.disabled = false;
+                genIcon.className = "fa-solid fa-sparkles";
+            }
+        }
+
+        async function generatePAReport() {
+            const btn = document.getElementById('btn-generate-report');
+            const icon = document.getElementById('report-gen-icon');
+            const outputPanel = document.getElementById('ai-report-panel');
+            const outputText = document.getElementById('ai-report-text');
+
+            btn.disabled = true;
+            icon.className = "fa-solid fa-circle-notch animate-spin";
+
+            // รวบรวมข้อมูลคะแนนปัจจุบันของแต่ละทีม
+            let scoreboardData = teams.map(t => `${t.name} มีคะแนนรวม ${t.score} แต้ม (ตำแหน่งกระดานช่องที่ ${t.position})`).join("\n");
+
+            const promptText = `
+                คุณคือที่ปรึกษาวิชาการและผู้เชี่ยวชาญการประเมินวิทยฐานะ ค.ศ. 3 (ครูชำนาญการพิเศษ) 
+                จงร่างรายงาน "สรุปผลการจัดการเรียนรู้เชิงประจักษ์รายคาบ" สำหรับครูศุภิสรา กาทอง 
+                วิชาภาษาไทย ป.5 (ท15101) เรื่อง ภาษาไทยถิ่น 
+                โดยวิเคราะห์ข้อมูลคะแนนผลการแข่งขันเกมหน้าห้องเรียน ณ ปัจจุบันของเด็ก ๆ ดังนี้:
+                
+                [ข้อมูลดิบคะแนนเกมห้องเรียน]:
+                ${scoreboardData}
+
+                กรุณาเขียนสรุป 1-2 ย่อหน้าใหญ่ ด้วยภาษาเขียนทางการศึกษาที่สระสลวย เป็นทางการ และน่าเชื่อถือ โดยเน้นประเด็นดังนี้:
+                1. การบรรลุเป้าหมายการเรียนรู้ (K-P-A) ของนักเรียนทั้งห้อง
+                2. การจัดกิจกรรมบูรณาการด้วยสื่อ "บอร์ดเกมทำมือภาษาถิ่นกินเพลิน" เพื่อลดข้อจำกัดเรื่องเทคโนโลยีและการเข้าถึงอุปกรณ์เคลื่อนที่ของนักเรียน (Zero-Phone Rule)
+                3. พฤติกรรมความสามัคคี การยอมรับฟังซึ่งกันและกัน และการประดิษฐ์สร้างสรรค์ "สมุดเมนู 4 ภาคทำมือ" ที่สามารถแก้ปัญหา (Pain Point) ได้อย่างโดดเด่นสมศักดิ์ศรีวิทยฐานะชำนาญการพิเศษ
+            `;
+
+            try {
+                const response = await callGemini({
+                    contents: [{ parts: [{ text: promptText }] }],
+                    systemInstruction: {
+                        parts: [{ text: "คุณคือประธานคณะกรรมการตรวจประเมินวิทยฐานะ และผู้เชี่ยวชาญด้านนิเทศการศึกษาเชิงบวกระดับประเทศ มีความสามารถในการประมวลข้อมูลดิบเพื่อรังสรรค์บันทึกวิชาการที่สละสลวย สมบูรณ์แบบ" }]
+                    }
+                });
+
+                const generatedReport = response.candidates?.[0]?.content?.parts?.[0]?.text || "เกิดข้อผิดพลาดในการประมวลบันทึก PA";
+                outputText.value = generatedReport;
+                outputPanel.classList.remove('hidden');
+
+            } catch (error) {
+                console.error(error);
+                alert("การเชื่อมต่อ AI วิเคราะห์รายงานขัดข้อง กรุณาลองอีกครั้งครับ");
+            } finally {
+                btn.disabled = false;
+                icon.className = "fa-solid fa-file-signature";
+            }
+        }
+
+        // ระบบคัดลอกข้อความ
+        function copyToClipboard(elementId) {
+            const copyText = document.getElementById(elementId);
+            copyText.select();
+            copyText.setSelectionRange(0, 99999);
+            document.execCommand('copy');
+            
+            alert("คัดลอกข้อความสรุปรายงาน PA ไปยังคลิปบอร์ดเสร็จเรียบร้อยแล้วจ้า!");
+        }
+
+        // นำเข้าข้อมูลข้อสอบสุ่มที่สร้างจาก AI สู่ระบบบอร์ดเกมหลักทันที
+        function importAIQuestions() {
+            if (generatedAIQuestionsList.length === 0) return;
+
+            // นำมาต่อในรายการหลักเพื่อให้แผนที่ท้าทายสลับสับเปลี่ยนได้
+            dialectWords = [...generatedAIQuestionsList, ...dialectWords];
+            
+            // อัปเดตตารางสรุปในแท็บ "สั่งพิมพ์" เพื่อช่วยให้ใบงานเปลี่ยนไปด้วยตามเวลาจริง!
+            const printTable = document.getElementById('print-table-body');
+            if (printTable) {
+                printTable.innerHTML = '';
+                // ดึง 8 ข้อแรกของปัจจุบันมาแสดงเป็นข้อสอบใบงานพิมพ์
+                dialectWords.slice(0, 8).forEach(card => {
+                    printTable.innerHTML += `
+                        <tr>
+                            <td class="border border-gray-800 p-3 font-semibold">${card.word}</td>
+                            <td class="border border-gray-800 p-3 text-gray-600">${card.regionTh}</td>
+                            <td class="border border-gray-800 p-3 text-gray-400 font-light">...........................................................................................................</td>
+                        </tr>
+                    `;
+                });
+            }
+
+            renderBoard();
+            renderCards();
+
+            // แสดงหน้าต่างนำเข้าเสร็จสิ้นและปิดแผง
+            document.getElementById('ai-result-panel').classList.add('hidden');
+            alert(`นำเข้าคำถามชุดใหม่ 5 ข้อ เข้าสู่คลังเกมเสร็จสมบูรณ์! คลังคำศัพท์เพิ่มเป็น ${dialectWords.length} ข้อแล้วจ้า`);
+        }
+
+        // การล้างข้อมูลคำศัพท์ที่สร้างชั่วคราว
+        function clearAIQuestions() {
+            generatedAIQuestionsList = [];
+            document.getElementById('ai-result-panel').classList.add('hidden');
+        }
+
+        // เมื่อหน้าต่างเว็บโหลดขึ้นมาสำเร็จ
+        window.onload = function() {
+            renderBoard();
+            renderCards();
+
+            // อัปเดตตารางสรุปในแท็บ "สั่งพิมพ์" ให้เชื่อมโยงกับฐานคำศัพท์จริง 8 ตัวแรกอัตโนมัติ
+            const printTable = document.getElementById('print-table-body');
+            if (printTable) {
+                printTable.innerHTML = '';
+                dialectWords.slice(0, 8).forEach(card => {
+                    printTable.innerHTML += `
+                        <tr>
+                            <td class="border border-gray-800 p-3 font-semibold">${card.word}</td>
+                            <td class="border border-gray-800 p-3 text-gray-600">${card.regionTh}</td>
+                            <td class="border border-gray-800 p-3 text-gray-400 font-light">...........................................................................................................</td>
+                        </tr>
+                    `;
+                });
+            }
+
+            // รองรับสิทธิ์การกดส่งแชทผ่านปุ่ม Enter
+            document.getElementById('ai-chat-input').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    sendChatMessage();
+                }
+            });
+        };
+    </script>
+</body>
+</html>
